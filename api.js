@@ -1,5 +1,5 @@
 /* ============ CONFIGURACIÓN: edita solo estas 2 líneas ============ */
-const SUPABASE_URL='https://ytsdhvpycrwhtzbpbnic.supabase.co/rest/v1/';
+const SUPABASE_URL='https://supabase.com/dashboard/project/ytsdhvpycrwhtzbpbnic/settings/api-keys';
 const SUPABASE_KEY='rbhb1EMaE4rVfZcGQN8JMQ_-3fGEudV';
 /* ================================================================== */
 const SB_STORES=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
