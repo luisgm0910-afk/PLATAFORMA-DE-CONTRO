@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captura SKU | Control de Tiendas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#101b33;--blue:#3867f5;--cyan:#51c7d5;--ink:#17243b;--muted:#71809a;--line:#e6ebf3;--bg:#f3f6fc;--green:#15966e;--soft:#eef3ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 8%,#e4edff 0,transparent 28%),var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink)}
+.top{background:linear-gradient(115deg,#101b33 0%,#1b3765 100%);color:white;padding:22px max(22px,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;box-shadow:0 8px 25px #10264b20}
+.brand{font:800 19px Manrope;letter-spacing:.3px}.brand span{color:#67d6df}.top small{display:block;color:#b7c8e2;margin-top:5px;font-size:11px;letter-spacing:.5px}.secure{border:1px solid #536b91;background:#ffffff0b;border-radius:30px;padding:9px 14px;font-size:11px;color:#e2ebfa}.back-home{display:inline-flex;align-items:center;gap:8px;color:#e8f0ff;text-decoration:none;border:1px solid #536b91;background:#ffffff0b;border-radius:11px;padding:10px 14px;font-size:12px;font-weight:700;white-space:nowrap}.back-home:hover{background:#ffffff18;border-color:#8aa8d7}
+.wrap{max-width:990px;margin:38px auto;padding:0 18px}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}.eyebrow{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.hero h1{font:800 clamp(26px,4vw,36px) Manrope;margin:8px 0}.hero p{color:var(--muted);margin:0;line-height:1.6;font-size:13px;max-width:590px}.hero-tag{white-space:nowrap;background:#e8efff;color:#3157c7;padding:10px 13px;border-radius:10px;font-size:11px;font-weight:800}
+.card{background:#fff;border:1px solid var(--line);border-radius:21px;box-shadow:0 18px 48px #1a31520b;overflow:hidden}.cardhead{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.cardhead b{font:700 15px Manrope}.step{font-size:11px;color:#8290a6;background:#f4f6fa;padding:7px 10px;border-radius:30px}.body{padding:25px 27px}
+.field{margin-bottom:18px}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:8px;color:#34425c}.required{color:#e05268}.select,input{width:100%;height:47px;border:1px solid #dce3ee;border-radius:11px;padding:0 13px;font:500 13px 'DM Sans';color:var(--ink);background:#fff;outline:none;transition:.18s}.select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3867f51a}
+.storebox{background:linear-gradient(110deg,#f2f6ff,#f8fbff);border:1px solid #e0e9fb;padding:15px 17px;border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 25px}.storebox strong{font:800 15px Manrope}.storebox small{color:var(--muted);font-size:10px}.store-state{color:#4568c8;font-size:11px;font-weight:700}
+.section{font:800 12px Manrope;margin:23px 0 13px;display:flex;align-items:center;gap:10px;color:#35445e}.section:after{content:"";height:1px;background:var(--line);flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.field input{font-variant-numeric:tabular-nums}.field.optional label:after{content:" · opcional";color:#9aa5b6;font-weight:500;font-size:10px}
+.totalbox{margin-top:19px;border:1px solid #dce7ff;background:#f5f8ff;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:15px}.totalbox small{display:block;color:#687a9a;font-size:10px;font-weight:800;letter-spacing:1px}.totalbox strong{font:800 27px Manrope;color:#315efb}.totalbox span{font-size:11px;color:#71809a}
+
+.actions{display:flex;gap:10px;justify-content:flex-end;padding:19px 26px;background:#fbfcfe;border-top:1px solid var(--line)}button{border:0;border-radius:11px;padding:13px 20px;font:800 12px 'DM Sans';cursor:pointer;transition:.15s}.primary{background:linear-gradient(110deg,#315efb,#4977ff);color:white;box-shadow:0 8px 17px #315efb30}.primary:hover{transform:translateY(-1px);box-shadow:0 11px 20px #315efb40}.secondary{background:#eef1f6;color:#46536a}.primary:disabled{opacity:.55;cursor:wait;transform:none}
+.toast{display:none;margin:18px 0 0;padding:14px 16px;border-radius:12px;font-size:12px;line-height:1.5}.toast.ok{display:block;background:#eaf8f2;color:#087a55}.toast.err{display:block;background:#fff0f1;color:#b52d44}.footer{text-align:center;color:#9aa5b6;font-size:10px;padding:24px}
+@media(max-width:700px){.top{padding:15px 16px}.back-home{padding:9px 11px}.back-home span{display:none}.secure{display:none}.wrap{margin:25px auto}.hero{display:block}.hero-tag{display:inline-block;margin-top:14px}.body{padding:19px}.grid{grid-template-columns:repeat(2,1fr);gap:11px}.cardhead,.actions{padding:16px}.actions button{flex:1}.storebox{align-items:flex-start;flex-direction:column}.totalbox strong{font-size:24px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.select,input{height:44px}}
+
+.category-card{background:#fbfcff;border:1px solid #e5eaf3;border-radius:13px;padding:13px;min-width:0}
+.cat-title{font:800 11px Manrope;color:#30415f;margin-bottom:11px}
+.pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair-grid label{display:block;font-size:9px;font-weight:800;color:#7b879b;margin-bottom:5px;letter-spacing:.5px}
+.pair-grid input{height:40px;padding:0 9px;font-size:12px}
+#fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){#fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){#fields{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="top"><div><div class="brand">NEXUS<span> / SKU</span></div><small>Portal de captura · Control de tiendas</small></div><a class="back-home" href="inicio.html" aria-label="Volver al inicio">⌂ <span>Volver al inicio</span></a></header>
+<main class="wrap">
+ <div class="hero"><div><div class="eyebrow">Portal de captura · Reporte de tienda</div><h1>Registro de inventario SKU</h1><p>Selecciona tu sucursal e ingresa las cantidades por departamento. Si no tienes existencia en una categoría, puedes dejarla en blanco: el sistema la tomará como cero.</p></div><div class="hero-tag">● CONEXIÓN CENTRAL</div></div>
+ <section class="card"><div class="cardhead"><b>Información del reporte</b><span class="step">PASO 01 · CAPTURA</span></div>
+ <form id="reportForm"><div class="body">
+  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end"><div class="field"><label for="store">Selecciona tu tienda <span class="required">*</span></label><select class="select" id="store" required><option value="">Elige la sucursal...</option></select></div><div class="field"><label for="reportDate">Fecha del reporte <span class="required">*</span></label><input id="reportDate" type="date" required></div></div>
+  <div class="storebox"><div><small>SUCURSAL SELECCIONADA</small><br><strong id="storeName">Sin seleccionar</strong></div><span class="store-state" id="storeState">Esperando selección</span></div>
+  <div class="section">Cantidades por departamento</div><div class="grid" id="fields"></div>
+  <div class="totalbox"><div><small>TOTAL SKU · CÁLCULO AUTOMÁTICO</small><span>Los totales de SKU y unidades se actualizan automáticamente</span></div><div style="text-align:right"><strong id="skuTotal">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">SKU</small><strong id="unitsTotal" style="font-size:20px;color:#15966e">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">UNIDADES</small></div></div>
+  <div class="toast" id="toast" role="status"></div>
+ </div><div class="actions"><button class="secondary" type="reset">Limpiar formulario</button><button class="primary" id="send" type="submit">Enviar reporte <span>→</span></button></div></form>
+ </section><div class="footer">NEXUS SKU · Plataforma de control y consolidación de tiendas</div>
+</main>
+<script>
+const API='api.php';
+const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
+const fields=['OUTLET','DEFECTO','ACTIVO FIJO','TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO'];
+const store=document.getElementById('store'), fieldBox=document.getElementById('fields');
+const dateInput=document.getElementById('reportDate');
+const localToday=new Date();dateInput.value=new Date(localToday.getTime()-localToday.getTimezoneOffset()*60000).toISOString().slice(0,10);
+stores.forEach(s=>store.add(new Option(s,s)));
+fields.forEach((f,i)=>{let d=document.createElement('div');d.className='category-card';d.innerHTML=`<div class="cat-title">${String(i+1).padStart(2,'0')} · ${f}</div><div class="pair-grid"><div><label for="sku${i}">SKU</label><input id="sku${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label for="unit${i}">UNIDADES</label><input id="unit${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>`;fieldBox.appendChild(d);['sku'+i,'unit'+i].forEach(id=>document.getElementById(id).addEventListener('input',updateTotal))});
+function updateTotal(){let sku=fields.reduce((s,f,i)=>s+(Number(document.getElementById('sku'+i).value)||0),0),units=fields.reduce((s,f,i)=>s+(Number(document.getElementById('unit'+i).value)||0),0);document.getElementById('skuTotal').textContent=sku.toLocaleString('es-VE');document.getElementById('unitsTotal').textContent=units.toLocaleString('es-VE')}
+store.addEventListener('change',()=>{document.getElementById('storeName').textContent=store.value||'Sin seleccionar';document.getElementById('storeState').textContent=store.value?'Lista para captura':'Esperando selección';});
+document.getElementById('reportForm').addEventListener('reset',()=>setTimeout(()=>{document.getElementById('storeName').textContent='Sin seleccionar';document.getElementById('storeState').textContent='Esperando selección';document.getElementById('toast').className='toast';updateTotal();dateInput.value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);},0));
+document.getElementById('reportForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('send'),toast=document.getElementById('toast');
+ const payload={store:store.value,report_date:dateInput.value,values:{},units:{}};
+ fields.forEach((f,i)=>{payload.values[f]=document.getElementById('sku'+i).value===''?0:Number(document.getElementById('sku'+i).value);payload.units[f]=document.getElementById('unit'+i).value===''?0:Number(document.getElementById('unit'+i).value)});
+ if(!payload.store||!payload.report_date||[...Object.values(payload.values),...Object.values(payload.units)].some(v=>!Number.isInteger(v)||v<0)){toast.textContent='Selecciona la tienda y fecha, y verifica que las cantidades sean enteros iguales o mayores que cero.';toast.className='toast err';return;}
+ btn.disabled=true;btn.textContent='Enviando...';
+ try{const r=await fetch(API+'?action=save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'No se pudo guardar');toast.textContent='✓ Reporte de '+payload.store+' guardado en el histórico con fecha '+payload.report_date+'. Los reportes anteriores se conservan.';toast.className='toast ok';document.getElementById('storeState').textContent='Enviado · '+new Date().toLocaleTimeString();}catch(err){toast.textContent='No se pudo enviar: '+err.message+'. Verifica la conexión con el servidor.';toast.className='toast err';}finally{btn.disabled=false;btn.innerHTML='Enviar reporte <span>→</span>';}
+});
+</script></body></html>

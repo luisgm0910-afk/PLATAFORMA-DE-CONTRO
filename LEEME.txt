@@ -1,0 +1,49 @@
+﻿BD · SISTEMA DE REPORTES DE TIENDAS — VERSION MODULAR
+
+ARCHIVOS
+- inicio.html: página de inicio con dos accesos principales.
+- formulario.html: captura semanal de SKU y unidades por categoría.
+- consolidado.html: captura diaria de indicadores operativos basada en el Excel compartido.
+- central.html: central BD con pestañas separadas para Inventario SKU y Consolidado operativo.
+- api.php: API de guardado y consulta histórica.
+- config.php: conexión local MySQL.
+- BD_PHPMyAdmin.sql: instalación nueva.
+- ACTUALIZAR_BD_SKU_UNIDADES_CONSOLIDADO.sql: actualización de la versión anterior.
+
+
+MÓDULO 1 · INVENTARIO SKU
+- 12 categorías: OUTLET, DEFECTO, ACTIVO FIJO, TECNO, HOME, JUGUETERIA, LINEA BLANCA, LINEA MARRON, LINEA MENOR, NAVIDAD, FERRETERIA y TIENDA POR DEPARTAMENTO.
+- Cada categoría tiene dos campos independientes: SKU y UNIDADES.
+- Ambos totales se calculan automáticamente.
+- Los campos vacíos se guardan como cero.
+- Cada envío se inserta como un reporte histórico nuevo; nunca reemplaza reportes anteriores.
+
+MÓDULO 2 · CONSOLIDADO OPERATIVO
+- Campos basados en la hoja CONSOLIDADO del Excel REPORTE CONSOLIDADO NOVIEMBRE.xlsx.
+- Incluye fecha, tienda y 22 indicadores operativos: clientes, facturas, efectividad, DA+Cuotas, Cashea, ventas USD, productos por factura, productos oportunidad inteligente/frío, divisas recibidas, cambios, asesoría postventa, casos y pagos DA+Cuotas, combustible, agua e interrupción eléctrica.
+- Los campos numéricos vacíos se guardan como cero; interrupción eléctrica admite texto como horario o detalle.
+- Cada envío se guarda en store_reports, separado del inventario SKU y sin reemplazar reportes anteriores.
+
+CENTRAL BD
+- Pestaña Inventario SKU: consolidado actual, histórico y comparación de SKU y unidades entre fechas y tiendas.
+- Pestaña Consolidado operativo: último reporte por tienda, histórico y comparación entre fechas y tiendas.
+- Exportación Excel en dos hojas separadas: Histórico SKU y Consolidado operativo.
+
+NOTAS
+- Para que los reportes de diferentes sucursales lleguen a una misma base, el sistema debe estar en un servidor común. localhost solo sirve en la computadora con XAMPP.
+- Las comparaciones utilizan la fecha exacta del reporte. Para comparar semanas de SKU, utiliza el mismo día de corte (por ejemplo, cada lunes).
+- Los datos de ejemplo del Excel no se importan automáticamente; el archivo se utiliza como estructura de campos para el nuevo módulo.
+
+
+CORRECCION DE ERROR report_date (HTTP 500)
+- Esta versión del api.php revisa automáticamente el esquema de sku_reports y agrega report_date/units_json cuando faltan.
+- También elimina una eventual restricción UNIQUE(store), necesaria para permitir reportes semanales repetidos.
+- Para corregirlo manualmente desde phpMyAdmin: selecciona nexus_sku > SQL y ejecuta ACTUALIZAR_BD_SKU_UNIDADES_CONSOLIDADO.sql.
+- La actualización no borra los reportes existentes. Si no había fecha, toma DATE(created_at); si no existía created_at, asigna la fecha actual.
+- Después reemplaza api.php y el resto de archivos con los incluidos en este ZIP.
+
+NAVEGACION
+- Formulario SKU: botón "Volver al inicio" en la parte superior.
+- Consolidado: se eliminó el acceso directo a BD; permanece el regreso a Inicio.
+- Acceso administrativo oculto: en Inicio, haz cinco clics rápidos sobre el logotipo "BD / TIENDAS" y escribe 1234 para abrir central.html.
+- Nota de seguridad: este acceso es discreto para navegación local, no es autenticación robusta. La clave está en el código del navegador y una persona con conocimientos técnicos puede verla; para publicar el sistema en internet se recomienda autenticación real en PHP.
