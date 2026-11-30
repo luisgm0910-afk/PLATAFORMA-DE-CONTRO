@@ -45,8 +45,8 @@
  </div><div class="actions"><button class="secondary" type="reset">Limpiar formulario</button><button class="primary" id="send" type="submit">Enviar reporte <span>→</span></button></div></form>
  </section><div class="footer">NEXUS SKU · Plataforma de control y consolidación de tiendas</div>
 </main>
+<script src="api.js"></script>
 <script>
-const API='api.php';
 const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
 const fields=['OUTLET','DEFECTO','ACTIVO FIJO','TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO'];
 const store=document.getElementById('store'), fieldBox=document.getElementById('fields');
@@ -63,6 +63,6 @@ document.getElementById('reportForm').addEventListener('submit',async e=>{
  fields.forEach((f,i)=>{payload.values[f]=document.getElementById('sku'+i).value===''?0:Number(document.getElementById('sku'+i).value);payload.units[f]=document.getElementById('unit'+i).value===''?0:Number(document.getElementById('unit'+i).value)});
  if(!payload.store||!payload.report_date||[...Object.values(payload.values),...Object.values(payload.units)].some(v=>!Number.isInteger(v)||v<0)){toast.textContent='Selecciona la tienda y fecha, y verifica que las cantidades sean enteros iguales o mayores que cero.';toast.className='toast err';return;}
  btn.disabled=true;btn.textContent='Enviando...';
- try{const r=await fetch(API+'?action=save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'No se pudo guardar');toast.textContent='✓ Reporte de '+payload.store+' guardado en el histórico con fecha '+payload.report_date+'. Los reportes anteriores se conservan.';toast.className='toast ok';document.getElementById('storeState').textContent='Enviado · '+new Date().toLocaleTimeString();}catch(err){toast.textContent='No se pudo enviar: '+err.message+'. Verifica la conexión con el servidor.';toast.className='toast err';}finally{btn.disabled=false;btn.innerHTML='Enviar reporte <span>→</span>';}
+ try{await apiSaveSku(payload);toast.textContent='✓ Reporte de '+payload.store+' guardado en el histórico con fecha '+payload.report_date+'. Los reportes anteriores se conservan.';toast.className='toast ok';document.getElementById('storeState').textContent='Enviado · '+new Date().toLocaleTimeString();}catch(err){toast.textContent='No se pudo enviar: '+err.message+'. Verifica la conexión con el servidor.';toast.className='toast err';}finally{btn.disabled=false;btn.innerHTML='Enviar reporte <span>→</span>';}
 });
 </script></body></html>
