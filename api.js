@@ -1,6 +1,6 @@
 /* ============ CONFIGURACIÓN: edita solo estas 2 líneas ============ */
-const SUPABASE_URL='https://XXXX.supabase.co';
-const SUPABASE_KEY='TU_CLAVE_PUBLICA_ANON';
+const SUPABASE_URL='https://ytsdhvpycrwhtzbpbnic.supabase.co/rest/v1/';
+const SUPABASE_KEY='rbhb1EMaE4rVfZcGQN8JMQ_-3fGEudV';
 /* ================================================================== */
 const SB_STORES=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
 const SB_CATS=['OUTLET','DEFECTO','ACTIVO FIJO','TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO'];
