@@ -43,9 +43,10 @@ summary.boxhead{cursor:pointer;list-style:none;user-select:none}summary.boxhead:
 const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
 const cats=['OUTLET','DEFECTO','ACTIVO FIJO','TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO'];
 const op=[['total_clientes','TOTAL CLIENTES'],['total_facturas','TOTAL FACTURAS'],['efectividad','% EFECTIVIDAD'],['facturas_da_cuotas','FACTURAS DA+CUOTAS'],['facturas_cashea','FACTURAS CASHEA'],['venta_total_usd','VENTA TOTAL USD'],['facturas_1_producto','FACTURAS 1 PRODUCTO'],['facturas_mas_2_productos','FACTURAS >2 PRODUCTOS'],['cantidad_producto_oi','PRODUCTO OI'],['cantidad_producto_frio','PRODUCTO FRÍO'],['dolares_recibidos','DÓLARES RECIBIDOS'],['euros_recibidos','EUROS RECIBIDOS'],['cop_recibidos','COP RECIBIDOS'],['clientes_por_cambio','CLIENTES POR CAMBIO'],['clientes_asesoria_postventa','ASESORÍA POSTVENTA'],['casos_da_cuotas','CASOS DA+CUOTAS'],['pagos_cuotas','PAGOS CUOTAS'],['inventario_combustible_lts','INV. COMBUSTIBLE LTS'],['combustible_comprado','COMBUSTIBLE COMPRADO'],['inventario_agua_bot','INV. AGUA BOTELLONES'],['agua_comprada','AGUA COMPRADA'],['interrupcion_electrica','INTERRUPCIÓN ELÉCTRICA']];
+const byNew=(a,b)=>String(b.report_date||'').localeCompare(String(a.report_date||''))||(Number(b.id)||0)-(Number(a.id)||0);
 let sku=[],ops=[],selDate='';const V=rows=>selDate?rows.filter(r=>r.report_date===selDate):rows;const fmt=n=>Number(n||0).toLocaleString('es-VE'),total=(obj)=>cats.reduce((a,c)=>a+Number(obj?.[c]||0),0);
-function latest(rows){return stores.map(s=>rows.filter(r=>r.store===s).sort((a,b)=>b.report_date.localeCompare(a.report_date)||b.id-a.id)[0]).filter(Boolean)}
-function weekRecord(rows,date,store){return rows.filter(r=>r.store===store&&r.report_date===date).sort((a,b)=>b.id-a.id)[0]||null}
+function latest(rows){return stores.map(s=>rows.filter(r=>r.store===s).sort((a,b)=>byNew(a,b))[0]).filter(Boolean)}
+function weekRecord(rows,date,store){return rows.filter(r=>r.store===store&&r.report_date===date).sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0))[0]||null}
 function switchTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name))}
 const fetchList=a=>a==='list'?apiListSku():apiListOps();
 let localMode=false;
@@ -59,14 +60,14 @@ async function refreshAll(){try{[sku,ops]=await Promise.all([fetchList('list'),f
 function storeChecks(id){document.getElementById(id).innerHTML=stores.map(s=>`<label><input type="checkbox" value="${s}" checked> ${s}</label>`).join('')}
 function selectStores(id,v){document.querySelectorAll('#'+id+' input').forEach(x=>x.checked=v)}
 function renderSku(){let rows=latest(V(sku)).sort((a,b)=>total(b.values)-total(a.values));let h=['TIENDA'];cats.forEach(c=>h.push(c+' SKU',c+' UND'));h.push('TOTAL SKU','TOTAL UNIDADES','FECHA','ACCIONES');document.querySelector('#skuLatest thead').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
-document.querySelector('#skuLatest tbody').innerHTML=rows.map((r,i)=>'<tr><td><span class="rank">'+(i+1)+'</span>'+r.store+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>'+r.report_date+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty" colspan="29">Sin reportes SKU.</td></tr>';
+document.querySelector('#skuLatest tbody').innerHTML=rows.map((r,i)=>'<tr><td><span class="rank">'+(i+1)+'</span>'+esc(r.store)+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>'+r.report_date+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty" colspan="29">Sin reportes SKU.</td></tr>';
 let nsku=rows.reduce((a,r)=>a+total(r.values),0),nu=rows.reduce((a,r)=>a+total(r.units),0);document.getElementById('skuStores').textContent=rows.length+' / 12';document.getElementById('skuGrand').textContent=fmt(nsku);document.getElementById('unitsGrand').textContent=fmt(nu);document.getElementById('skuReports').textContent=fmt(V(sku).length);
-let hist=V(sku).slice().sort((a,b)=>b.report_date.localeCompare(a.report_date)||b.id-a.id);document.getElementById('skuHistCount').textContent=hist.length+' reportes';let hh=['FECHA','TIENDA'];cats.forEach(c=>hh.push(c+' SKU',c+' UND'));hh.push('TOTAL SKU','TOTAL UNIDADES','ENVÍO','ACCIONES');document.querySelector('#skuHistory thead').innerHTML='<tr>'+hh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#skuHistory tbody').innerHTML=hist.map(r=>'<tr><td>'+r.report_date+'</td><td>'+r.store+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>#'+r.id+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty">Sin histórico</td></tr>';
+let hist=V(sku).slice().sort((a,b)=>byNew(a,b));document.getElementById('skuHistCount').textContent=hist.length+' reportes';let hh=['FECHA','TIENDA'];cats.forEach(c=>hh.push(c+' SKU',c+' UND'));hh.push('TOTAL SKU','TOTAL UNIDADES','ENVÍO','ACCIONES');document.querySelector('#skuHistory thead').innerHTML='<tr>'+hh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#skuHistory tbody').innerHTML=hist.map(r=>'<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.store)+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>#'+r.id+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty">Sin histórico</td></tr>';
 let dates=[...new Set(sku.map(r=>r.report_date))].sort();setDateDefaults('skuDateA','skuDateB',dates);storeChecks('skuChecks')}
 function renderOps(){let rows=latest(V(ops));let sales=rows.reduce((a,r)=>a+Number(r.data?.venta_total_usd||0),0),clients=rows.reduce((a,r)=>a+Number(r.data?.total_clientes||0),0);document.getElementById('opsStores').textContent=rows.length+' / 12';document.getElementById('opsSales').textContent='$'+fmt(sales);document.getElementById('opsClients').textContent=fmt(clients);document.getElementById('opsReports').textContent=fmt(V(ops).length);
-let heads=['FECHA','TIENDA',...op.map(x=>x[1]),'ENVÍO','ACCIONES'];function row(r){return '<tr><td>'+r.report_date+'</td><td>'+r.store+'</td>'+op.map(([k])=>'<td>'+(k==='interrupcion_electrica'?(r.data?.[k]||'—'):fmt(r.data?.[k]))+'</td>').join('')+'<td>#'+r.id+'</td><td>'+acts('ops',r)+'</td></tr>'}
+let heads=['FECHA','TIENDA',...op.map(x=>x[1]),'ENVÍO','ACCIONES'];function row(r){return '<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.store)+'</td>'+op.map(([k])=>'<td>'+(k==='interrupcion_electrica'?(r.data?.[k]||'—'):fmt(r.data?.[k]))+'</td>').join('')+'<td>#'+r.id+'</td><td>'+acts('ops',r)+'</td></tr>'}
 document.querySelector('#opsLatest thead').innerHTML='<tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#opsLatest tbody').innerHTML=rows.map(row).join('')||'<tr><td class="empty">Sin reportes operativos.</td></tr>';
-let hist=V(ops).slice().sort((a,b)=>b.report_date.localeCompare(a.report_date)||b.id-a.id);document.getElementById('opsHistCount').textContent=hist.length+' reportes';document.querySelector('#opsHistory thead').innerHTML='<tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#opsHistory tbody').innerHTML=hist.map(row).join('')||'<tr><td class="empty">Sin histórico.</td></tr>';}
+let hist=V(ops).slice().sort((a,b)=>byNew(a,b));document.getElementById('opsHistCount').textContent=hist.length+' reportes';document.querySelector('#opsHistory thead').innerHTML='<tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#opsHistory tbody').innerHTML=hist.map(row).join('')||'<tr><td class="empty">Sin histórico.</td></tr>';}
 function setDateDefaults(a,b,dates){if(!dates.length)return;let elA=document.getElementById(a),elB=document.getElementById(b);if(!elA.value)elA.value=dates[Math.max(0,dates.length-2)];if(!elB.value)elB.value=dates[dates.length-1]}
 function compareSku(){let a=document.getElementById('skuDateA').value,b=document.getElementById('skuDateB').value,ss=[...document.querySelectorAll('#skuChecks input:checked')].map(x=>x.value),out=document.getElementById('skuCompare');if(!a||!b||ss.length<1){out.textContent='Selecciona dos fechas y al menos una tienda.';return}let h='<div class="scroll"><table><thead><tr><th>TIENDA</th><th>INDICADOR</th><th>'+a+'</th><th>'+b+'</th><th>VARIACIÓN</th></tr></thead><tbody>';ss.forEach(s=>{let x=weekRecord(sku,a,s),y=weekRecord(sku,b,s);[['TOTAL SKU',total(x?.values),total(y?.values)],['TOTAL UNIDADES',total(x?.units),total(y?.units)]].forEach(([k,v1,v2])=>h+='<tr><td>'+s+'</td><td>'+k+'</td><td>'+fmt(v1)+'</td><td>'+fmt(v2)+'</td><td class="'+(v2-v1>0?'sum':'')+'">'+(v2-v1>0?'+':'')+fmt(v2-v1)+(x&&y?'':' · falta reporte')+'</td></tr>')});out.innerHTML=h+'</tbody></table></div>'}
 function applyDay(){selDate=document.getElementById('dayFilter').value;renderSku();renderOps();dayInfo()}
@@ -94,7 +95,7 @@ const wb=new ExcelJS.Workbook();wb.creator='BD · Central de reportes';wb.create
 const NAVY='FF101D36',BLUE='FF315EFB',MID='FF2B4267',LIGHT='FFEEF4FF',ZEB='FFF6F8FC',LINE='FFD9DFEA',WHITE='FFFFFFFF';
 const th={style:'thin',color:{argb:LINE}},bd={top:th,bottom:th,left:th,right:th},fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
 const scope=!cfg.from&&!cfg.to?'Todas las fechas':cfg.from===cfg.to?'Día: '+cfg.from:'Rango: '+(cfg.from||'…')+' → '+(cfg.to||'…'),stamp=new Date().toLocaleString('es-VE');
-const D=s=>s?new Date(s+'T12:00:00'):'—',desc=(a,b)=>b.report_date.localeCompare(a.report_date)||b.id-a.id,F=(rows,a)=>rows.filter(r=>a.includes(r.store));
+const D=s=>s?new Date(s+'T12:00:00'):'—',desc=(a,b)=>byNew(a,b),F=(rows,a)=>rows.filter(r=>a.includes(r.store));
 const fm={venta_total_usd:'$#,##0.00',dolares_recibidos:'$#,##0.00',efectividad:'General'};
 const band=(ws,r,n,v,s)=>{for(let c=1;c<=n;c++)Object.assign(ws.getCell(r,c),s);ws.mergeCells(r,1,r,n);ws.getCell(r,1).value=v};
 function mk(name,title,sub,cols,rows,o={}){
@@ -143,15 +144,20 @@ const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a');a.href=URL.c
 /* ---------- Editar / eliminar registros ---------- */
 const apiCall=(n,...a)=>typeof window[n]==='function'?window[n](...a):Promise.reject(new Error('Falta la función '+n+'() en api.js'));
 const DB={sku:{del:id=>apiCall('apiDeleteSku',id),upd:(id,p)=>apiCall('apiUpdateSku',id,p),imp:r=>apiCall('apiImportSku',r)},ops:{del:id=>apiCall('apiDeleteOps',id),upd:(id,p)=>apiCall('apiUpdateOps',id,p),imp:r=>apiCall('apiImportOps',r)}};
-const findRec=(k,id)=>(k==='sku'?sku:ops).find(r=>String(r.id)===String(id));
+const findRec=(k,i)=>(k==='sku'?sku:ops)[Number(i)];
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function acts(k,r){if(localMode)return '—';return '<button class="ra" title="Editar" onclick="editRec(\''+k+'\',\''+r.id+'\')">✎</button><button class="ra del" title="Eliminar" onclick="delRec(\''+k+'\',\''+r.id+'\')">🗑</button>'}
+function acts(k,r){if(localMode)return '—';const i=(k==='sku'?sku:ops).indexOf(r);return '<button class="ra" title="Editar" onclick="editRec(\''+k+'\','+i+')">✎</button><button class="ra del" title="Eliminar" onclick="delRec(\''+k+'\','+i+')">🗑</button>'}
 function onErr(e){if(e.message==='SESSION'){lockApp();showLogin('Tu sesión venció. Inicia sesión de nuevo.');return}alert('No se pudo completar la acción: '+e.message)}
 function rerender(){renderSku();renderOps();dayInfo()}
-async function delRec(k,id){const r=findRec(k,id);if(!r)return;if(!confirm('¿Eliminar el reporte '+(k==='sku'?'de inventario':'operativo')+' de '+r.store+' del '+r.report_date+' (#'+r.id+')?\n\nEsta acción no se puede deshacer.'))return;
-try{await DB[k].del(r.id);const arr=k==='sku'?sku:ops;arr.splice(arr.indexOf(r),1);rerender()}catch(e){onErr(e)}}
+async function delRec(k,i){const r=findRec(k,i);if(!r){alert('No se encontró el reporte en pantalla. Recarga los datos e inténtalo de nuevo.');return}
+if(r.id===undefined||r.id===null||r.id===''){alert('Este reporte no tiene ID en la base de datos, por eso no se puede eliminar desde aquí.\n\nTienda: '+r.store+' · Fecha: '+r.report_date);return}
+if(!confirm('¿Eliminar el reporte '+(k==='sku'?'de inventario':'operativo')+' de '+r.store+' del '+r.report_date+' (#'+r.id+')?\n\nEsta acción no se puede deshacer.'))return;
+try{await DB[k].del(r.id);
+const fresh=await fetchList(k==='sku'?'list':'ops_list');if(k==='sku')sku=fresh;else ops=fresh;rerender();
+if(fresh.some(x=>String(x.id)===String(r.id)))alert('La base de datos no eliminó el reporte #'+r.id+' (sigue existiendo). Normalmente es por permisos (política DELETE/RLS) o porque apiDelete…() en api.js no filtra bien por id.')}
+catch(e){onErr(e)}}
 let editCtx=null;
-function editRec(k,id){const r=findRec(k,id);if(!r)return;editCtx={k,id:r.id};
+function editRec(k,i){const r=findRec(k,i);if(!r)return;editCtx={k,r};
 const f=(g,key,label,val,txt)=>'<div><label>'+label+'</label><input '+(txt?'type="text" data-txt="1"':'type="number" step="any"')+' data-g="'+g+'" data-k="'+key+'" value="'+esc(val)+'"></div>';
 let h='<div class="egrid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px"><div><label>TIENDA</label><select id="eStore">'+stores.map(x=>'<option'+(x===r.store?' selected':'')+'>'+x+'</option>').join('')+(stores.includes(r.store)?'':'<option selected>'+esc(r.store)+'</option>')+'</select></div><div><label>FECHA DEL REPORTE</label><input type="date" id="eDate" value="'+esc(r.report_date)+'"></div></div><div class="egrid">';
 if(k==='sku')cats.forEach(c=>{h+=f('values',c,c+' · SKU',r.values?.[c]??0)+f('units',c,c+' · UND',r.units?.[c]??0)});
@@ -160,7 +166,7 @@ document.getElementById('eBody').innerHTML=h+'</div>';
 document.getElementById('eTitle').textContent='✎ Editar reporte '+(k==='sku'?'de inventario SKU':'operativo');document.getElementById('eSub').textContent=r.store+' · '+r.report_date+' · #'+r.id;
 document.getElementById('emodal').classList.add('show')}
 function closeEdit(){document.getElementById('emodal').classList.remove('show');editCtx=null}
-async function saveEdit(){if(!editCtx)return;const{k,id}=editCtx,r=findRec(k,id);if(!r)return closeEdit();
+async function saveEdit(){if(!editCtx)return;const{k,r}=editCtx;if(!r)return closeEdit();
 const date=document.getElementById('eDate').value;if(!date){alert('Indica la fecha del reporte.');return}
 const p={store:document.getElementById('eStore').value,report_date:date};
 if(k==='sku'){p.values={...r.values};p.units={...r.units}}else p.data={...r.data};
