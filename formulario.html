@@ -62,7 +62,21 @@
   <div class="totalbox"><div><small>TOTAL SKU · CÁLCULO AUTOMÁTICO</small><span>Los totales de SKU y unidades se actualizan automáticamente</span></div><div style="text-align:right"><strong id="skuTotal">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">SKU</small><strong id="unitsTotal" style="font-size:20px;color:#15966e">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">UNIDADES</small></div></div>
   <div class="toast" id="toast" role="status"></div>
  </div><div class="actions"><button class="secondary" type="reset">Limpiar formulario</button><button class="primary" id="send" type="submit">Enviar reporte <span>→</span></button></div></form>
- </section><div class="footer">NEXUS SKU · Plataforma de control y consolidación de tiendas</div>
+ </section>
+<div class="modal-overlay" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="reviewTitle">Revisar reporte antes de enviar</h2>
+      <button class="secondary" type="button" id="closeReview" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modal-body" id="reviewContent"></div>
+    <div class="modal-actions">
+      <button class="secondary" type="button" id="editReview">Volver a editar</button>
+      <button class="primary" type="button" id="confirmSave">Confirmar y guardar</button>
+    </div>
+  </div>
+</div>
+<div class="footer">NEXUS SKU · Plataforma de control y consolidación de tiendas</div>
 </main>
 <script src="api.js"></script>
 <script>
@@ -125,6 +139,12 @@ form.addEventListener('submit',e=>{
 
 confirmSave.addEventListener('click',async()=>{
  if(!pendingPayload)return;
+ if(typeof apiSaveSku!=='function'){
+  const toast=document.getElementById('toast');
+  toast.textContent='No se encontró api.js o no se pudo cargar. Coloca api.js en la misma carpeta que este formulario y vuelve a intentarlo.';
+  toast.className='toast err';
+  return;
+ }
  const btn=document.getElementById('send'),toast=document.getElementById('toast');
  confirmSave.disabled=true;confirmSave.textContent='Guardando...';btn.disabled=true;
  try{
