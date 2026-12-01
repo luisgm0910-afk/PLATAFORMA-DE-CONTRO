@@ -15,6 +15,12 @@ input[readonly]{background:#f3f6fc;font-weight:700;color:#34445f}
 .mmeta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f3f6fc;border-radius:12px;padding:14px;margin-top:16px}.mmeta small{display:block;font-size:10px;font-weight:800;color:#485772}.mmeta b{font:800 15px Manrope}
 .mfoot{padding:16px 24px;background:#fafbfe;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.mfoot .toast{margin:0 0 0;flex:1}
 .merr{margin:0 24px 14px}
+.outage-dialog{max-width:620px}.outage-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.outage-row label{display:block;font-size:10px;font-weight:800;color:#485772;margin-bottom:6px}
+.outage-row button{padding:10px 12px}.outage-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.outage-toggle{display:flex;align-items:center;gap:8px;font-size:11px;color:#485772;margin-top:9px}
+.outage-toggle input{width:16px;height:16px}
+@media(max-width:520px){.outage-row{grid-template-columns:1fr 1fr}.outage-row button{grid-column:1/-1}}
 .flash{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;background:#087a55;color:white;padding:13px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 14px 36px #087a5540;max-width:calc(100% - 32px)}.flash[hidden]{display:none}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin:24px auto}.body{padding:17px}}@media(max-width:420px){.grid{grid-template-columns:1fr}h1{font-size:26px}.footer{flex-direction:column;align-items:stretch}.footer button{width:100%}.mfoot{flex-direction:column-reverse}.mfoot button{width:100%}.mmeta{grid-template-columns:1fr}}
 </style></head><body>
@@ -31,6 +37,11 @@ input[readonly]{background:#f3f6fc;font-weight:700;color:#34445f}
 <div class="toast merr" id="mErr"></div>
 <div class="mfoot"><button class="secondary" id="mBack" type="button">← Corregir</button><button class="primary" id="mOk" type="button">Confirmar y guardar ✓</button></div>
 </div></div>
+<div class="modal" id="outageModal" hidden><div class="dialog outage-dialog" role="dialog" aria-modal="true" aria-labelledby="outageTitle" tabindex="-1">
+<div class="mhead"><b id="outageTitle">Registrar varios cortes eléctricos</b><span>Agrega cada interrupción indicando la hora desde la que se fue la luz y la hora en que regresó.</span></div>
+<div class="mbody"><div id="outageRows"></div><div class="outage-tools"><button class="secondary" id="addOutage" type="button">＋ Agregar otro corte</button><span class="hint" id="outageTotal"></span></div></div>
+<div class="mfoot"><button class="secondary" id="cancelOutages" type="button">Cancelar</button><button class="primary" id="saveOutages" type="button">Aplicar cortes ✓</button></div>
+</div></div>
 <div class="flash" id="flash" hidden></div>
 
 <script src="api.js"></script>
@@ -41,8 +52,8 @@ const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGI
   .sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
 
 // tipos: number (entero) · decimal (litros) · usd/eur/cop (montos con símbolo) · auto (calculado) · text
-const fields=[["total_clientes","TOTAL CLIENTES EN TIENDA","number"],["total_facturas","TOTAL FACTURAS","number"],["efectividad","% EFECTIVIDAD","auto"],["facturas_da_cuotas","N° FACTURAS CON DA+CUOTAS","number"],["facturas_cashea","N° FACTURAS CON CASHEA","number"],["venta_total_usd","VENTA TOTAL TIENDA USD","usd"],["facturas_1_producto","Nº FACTURAS = 1 PRODUCTO","number"],["facturas_mas_2_productos","Nº FACTURAS > 2 PRODUCTOS","number"],["cantidad_producto_oi","CANTIDAD PRODUCTO OPORTUNIDAD INTELIGENTE","number"],["cantidad_producto_frio","CANTIDAD PRODUCTO FRÍO","number"],["dolares_recibidos","DÓLARES RECIBIDOS","usd"],["euros_recibidos","EUROS RECIBIDOS","eur"],["cop_recibidos","COP RECIBIDOS","cop"],["clientes_por_cambio","N° CLIENTES POR CAMBIO","number"],["clientes_asesoria_postventa","N° CLIENTES DE ASESORÍA POSTVENTA","number"],["casos_da_cuotas","N° CASOS ATENDIDOS DA+CUOTAS","number"],["pagos_cuotas","N° PAGOS EN TIENDA DE CUOTAS","number"],["inventario_combustible_lts","INV. ACTUAL DE COMBUSTIBLE (LTS)","decimal"],["combustible_comprado","CANTIDAD DE GASOIL O GASOLINA COMPRADA EN EL DÍA","decimal"],["inventario_agua_bot","INVENTARIO DE AGUA POTABLE (BOTELLONES)","number"],["agua_comprada","CANTIDAD DE AGUA POTABLE COMPRADA HOY","number"],["interrupcion_electrica","HUBO INTERRUPCIÓN ELÉCTRICA · DESDE Y HASTA","text"]];
-const groups=[['Atención y facturación',0,8],['Ventas y medios de pago',8,13],['Servicio al cliente',13,17],['Servicios generales',17,22]];
+const fields=[["total_clientes","TOTAL CLIENTES EN TIENDA","number"],["total_facturas","TOTAL FACTURAS","number"],["efectividad","% EFECTIVIDAD","auto"],["facturas_da_cuotas","N° FACTURAS CON DA+CUOTAS","number"],["facturas_cashea","N° FACTURAS CON CASHEA","number"],["venta_total_usd","VENTA TOTAL TIENDA USD","usd"],["facturas_1_producto","Nº FACTURAS = 1 PRODUCTO","number"],["facturas_mas_2_productos","Nº FACTURAS > 2 PRODUCTOS","number"],["cantidad_producto_oi","CANTIDAD PRODUCTO OPORTUNIDAD INTELIGENTE","number"],["cantidad_producto_frio","CANTIDAD PRODUCTO FRÍO","number"],["dolares_recibidos","DÓLARES RECIBIDOS","usd"],["euros_recibidos","EUROS RECIBIDOS","eur"],["cop_recibidos","COP RECIBIDOS","cop"],["clientes_por_cambio","N° CLIENTES POR CAMBIO","number"],["clientes_asesoria_postventa","N° CLIENTES DE ASESORÍA POSTVENTA","number"],["casos_da_cuotas","N° CASOS ATENDIDOS DA+CUOTAS","number"],["pagos_cuotas","N° PAGOS EN TIENDA DE CUOTAS","number"],["inventario_combustible_lts","INV. ACTUAL DE COMBUSTIBLE (LTS)","decimal"],["combustible_comprado","CANTIDAD DE GASOIL O GASOLINA COMPRADA EN EL DÍA","decimal"],["inventario_agua_bot","INVENTARIO DE AGUA POTABLE (BOTELLONES)","number"],["agua_comprada","CANTIDAD DE AGUA POTABLE COMPRADA HOY","number"],["interrupcion_electrica","HUBO INTERRUPCIÓN ELÉCTRICA · DESDE Y HASTA","outage"],["duracion_interrupcion","DURACIÓN TOTAL DE LA INTERRUPCIÓN","autotext"]];
+const groups=[['Atención y facturación',0,8],['Ventas y medios de pago',8,13],['Servicio al cliente',13,17],['Servicios generales',17,23]];
 const SYM={usd:'$',eur:'€',cop:'COP'};
 
 const form=document.getElementById('opsForm'),select=document.getElementById('store'),box=document.getElementById('fields'),date=document.getElementById('date'),toast=document.getElementById('toast');
@@ -56,8 +67,10 @@ groups.forEach(([title,start,end])=>{
   fields.slice(start,end).forEach(([id,label,type])=>{
     const d=document.createElement('div');d.className='field';
     let input;
-    if(type==='text') input=`<input id="${id}" type="text" placeholder="Ej. 10:00 am / 2:30 pm">`;
+    if(type==='outage') input=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:9px"><div><label for="outageFrom">DESDE</label><input id="outageFrom" type="time"></div><div><label for="outageTo">HASTA</label><input id="outageTo" type="time"></div></div><label class="outage-toggle"><input id="multipleOutages" type="checkbox"> Se fue la luz varias veces (agregar varios cortes)</label><input id="${id}" type="text" readonly placeholder="Se reflejarán aquí los horarios registrados" style="margin-top:8px"><div class="hint">Activa la opción para registrar todos los cortes en una ventana.</div>`;
+    else if(type==='text') input=`<input id="${id}" type="text" placeholder="Ej. 10:00 am / 2:30 pm">`;
     else if(SYM[type]) input=`<input id="${id}" type="text" inputmode="numeric" data-money="${SYM[type]}" placeholder="${SYM[type]} 0,00">`;
+    else if(type==='autotext') input=`<input id="${id}" type="text" readonly tabindex="-1" placeholder="Automático"><div class="hint">Se calcula con las horas del campo anterior. Si hubo varias, sepáralas con coma.</div>`;
     else if(type==='auto') input=`<input id="${id}" type="number" readonly tabindex="-1" placeholder="Automático"><div class="hint">Se calcula solo: Total facturas ÷ Total clientes × 100</div>`;
     else input=`<input id="${id}" type="number" min="0" step="${type==='decimal'?'0.01':'1'}" placeholder="0">`;
     d.innerHTML=`<label for="${id}">${label}</label>${input}`;g.appendChild(d);
@@ -70,24 +83,101 @@ const ef=document.getElementById('efectividad'),tc=document.getElementById('tota
 const calcEf=()=>{const c=parseFloat(tc.value),f=parseFloat(tf.value);ef.value=(c>0&&f>=0)?((f/c)*100).toFixed(2):''};
 tc.addEventListener('input',calcEf);tf.addEventListener('input',calcEf);
 
-/* ---------- #3 y #4 Montos con símbolo y autoajuste sin coma ---------- */
-// Se escriben solo dígitos; los dos últimos son los decimales y todo se va corriendo: 1 2 3 4 5 → 123,45
-const fmtDigits=d=>{const p=d.padStart(3,'0'),int=p.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return int+','+p.slice(-2)};
-const rawFromDigits=d=>{if(!d)return '';const p=d.padStart(3,'0');return p.slice(0,-2)+'.'+p.slice(-2)};
+/* ---------- Interrupciones eléctricas y duración automática ---------- */
+const intEl=document.getElementById('interrupcion_electrica');
+const durEl=document.getElementById('duracion_interrupcion');
+const fromEl=document.getElementById('outageFrom'),toEl=document.getElementById('outageTo');
+const multipleEl=document.getElementById('multipleOutages');
+const outageModal=document.getElementById('outageModal');
+const outageRows=document.getElementById('outageRows');
+const outageTotal=document.getElementById('outageTotal');
+let outageList=[],draftOutages=[];
+const timeLabel=v=>{if(!v)return '';const [h,m]=v.split(':').map(Number);return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};
+function durationMinutes(a,b){
+  if(!a||!b)return 0;
+  const [ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);
+  let d=(bh*60+bm)-(ah*60+am);if(d<0)d+=1440;return d;
+}
+function fmtDuration(total){
+  const h=Math.floor(total/60),m=total%60;
+  return h&&m?`${h} h ${m} min`:h?`${h} h`:`${m} min`;
+}
+function refreshOutages(){
+  const entries=[...outageList];
+  if(fromEl.value&&toEl.value)entries.unshift({from:fromEl.value,to:toEl.value});
+  intEl.value=entries.map(x=>`${timeLabel(x.from)} a ${timeLabel(x.to)}`).join(' | ');
+  const total=entries.reduce((n,x)=>n+durationMinutes(x.from,x.to),0);
+  durEl.value=entries.length?fmtDuration(total):'';
+}
+function renderOutageRows(){
+  outageRows.innerHTML='';
+  draftOutages.forEach((item,i)=>{
+    const row=document.createElement('div');row.className='outage-row';
+    row.innerHTML=`<div><label>DESDE</label><input type="time" data-outage-from="${i}"></div><div><label>HASTA</label><input type="time" data-outage-to="${i}"></div><button class="secondary" type="button" data-outage-remove="${i}" aria-label="Eliminar corte">✕</button>`;
+    row.querySelector(`[data-outage-from="${i}"]`).value=item.from||'';
+    row.querySelector(`[data-outage-to="${i}"]`).value=item.to||'';
+    outageRows.appendChild(row);
+  });
+  const total=draftOutages.reduce((n,x)=>n+durationMinutes(x.from,x.to),0);
+  outageTotal.textContent=draftOutages.length?`Duración registrada: ${fmtDuration(total)}`:'';
+}
+function openOutageModal(){
+  draftOutages=outageList.length?outageList.map(x=>({...x})):[{from:fromEl.value,to:toEl.value},{from:'',to:''}];
+  if(draftOutages.length===1)draftOutages.push({from:'',to:''});
+  renderOutageRows();outageModal.hidden=false;document.body.style.overflow='hidden';outageModal.querySelector('.dialog').focus();
+}
+function closeOutageModal(){outageModal.hidden=true;document.body.style.overflow='';}
+fromEl.addEventListener('input',refreshOutages);toEl.addEventListener('input',refreshOutages);
+multipleEl.addEventListener('change',()=>{if(multipleEl.checked)openOutageModal();else{outageList=[];refreshOutages();}});
+document.getElementById('addOutage').addEventListener('click',()=>{draftOutages.push({from:'',to:''});renderOutageRows();});
+outageRows.addEventListener('input',e=>{
+  const f=e.target.dataset.outageFrom,t=e.target.dataset.outageTo;
+  if(f!==undefined)draftOutages[+f].from=e.target.value;
+  if(t!==undefined)draftOutages[+t].to=e.target.value;
+  const total=draftOutages.reduce((n,x)=>n+durationMinutes(x.from,x.to),0);
+  outageTotal.textContent=`Duración registrada: ${fmtDuration(total)}`;
+});
+outageRows.addEventListener('click',e=>{
+  const i=e.target.dataset.outageRemove;if(i===undefined)return;
+  draftOutages.splice(+i,1);if(!draftOutages.length)draftOutages.push({from:'',to:''});renderOutageRows();
+});
+document.getElementById('cancelOutages').addEventListener('click',()=>{multipleEl.checked=outageList.length>0;closeOutageModal();});
+document.getElementById('saveOutages').addEventListener('click',()=>{
+  const valid=draftOutages.filter(x=>x.from&&x.to);
+  if(draftOutages.some(x=>(x.from&&!x.to)||(!x.from&&x.to))){outageTotal.textContent='Completa las dos horas de cada corte o deja ambas vacías.';return;}
+  outageList=valid;fromEl.value='';toEl.value='';
+  multipleEl.checked=outageList.length>0;refreshOutages();closeOutageModal();
+});
+/* ---------- Montos: enteros por defecto y centavos al ingresar 4+ dígitos ---------- */
+const fmtAmount=(digits)=>{
+  if(!digits)return '';
+  const whole=digits.length<=3?digits:digits.slice(0,-2);
+  const cents=digits.length<=3?'00':digits.slice(-2);
+  const int=whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  return int+','+cents;
+};
+const rawAmount=digits=>{
+  if(!digits)return '';
+  const whole=digits.length<=3?digits:digits.slice(0,-2);
+  const cents=digits.length<=3?'00':digits.slice(-2);
+  return whole+'.'+cents;
+};
 document.querySelectorAll('input[data-money]').forEach(el=>{
   const sym=el.dataset.money;
   el.addEventListener('input',e=>{
-    const prev=el.dataset.d||'';
-    let d=el.value.replace(/\D/g,'');
-    // si se borró un separador (punto/coma), quitar igualmente un dígito
-    if(e.inputType&&e.inputType.startsWith('delete')&&d===prev&&prev)d=prev.slice(0,-1);
-    d=d.replace(/^0+(?=\d)/,'').slice(0,14);
+    let d=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,14);
+    if(e.inputType&&e.inputType.startsWith('delete')&&!d&&el.dataset.d) d='';
     el.dataset.d=d;
-    el.value=d?`${sym} ${fmtDigits(d)}`:'';
+    el.value=d?`${sym} ${fmtAmount(d)}`:'';
+  });
+  el.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      const d=el.dataset.d||'';
+      if(d)el.value=`${sym} ${fmtAmount(d)}`;
+    }
   });
   el.addEventListener('focus',()=>setTimeout(()=>{const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}},0));
 });
-
 /* ---------- #5 Sin rueda del mouse (ni teclas raras) en números ---------- */
 document.addEventListener('wheel',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=number]'))t.blur()},{passive:true});
 form.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input[type=number]')&&['e','E','+','-'].includes(e.key))e.preventDefault()});
@@ -97,17 +187,17 @@ form.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing)return;
   const t=e.target;if(!t.matches||!t.matches('input,select'))return;
   e.preventDefault();
-  const list=[...form.querySelectorAll('input,select')].filter(x=>!x.readOnly&&!x.disabled&&x.type!=='hidden');
+  const list=[...form.querySelectorAll('input,select')].filter(x=>!x.readOnly&&!x.disabled&&x.type!=='hidden'&&x.type!=='checkbox');
   const i=list.indexOf(t);
   if(i>-1&&i<list.length-1){const n=list[i+1];n.focus();if(n.select&&n.tagName==='INPUT'&&n.type!=='date')n.select()}
   else form.requestSubmit(); // última casilla: Enter abre la revisión
 });
 
 /* ---------- Valores y formato ---------- */
-const getVal=([id,,type])=>{const el=document.getElementById(id);return SYM[type]?rawFromDigits(el.dataset.d||''):el.value};
+const getVal=([id,,type])=>{const el=document.getElementById(id);if(SYM[type])return rawAmount(el.dataset.d||'');if(type==='outage')return intEl.value;return el.value};
 const showVal=([id,,type],v)=>{
   if(v===''||v==null)return null;
-  if(SYM[type]){return `${SYM[type]} ${fmtDigits(document.getElementById(id).dataset.d||'')}`}
+  if(SYM[type]){return `${SYM[type]} ${fmtAmount(document.getElementById(id).dataset.d||'')}`}
   if(type==='auto')return v+' %';
   return v;
 };
@@ -170,7 +260,8 @@ let flashT;function showFlash(msg){flash.textContent=msg;flash.hidden=false;clea
 
 /* ---------- Limpiar / reiniciar ---------- */
 form.addEventListener('reset',()=>setTimeout(()=>{
-  document.querySelectorAll('input[data-money]').forEach(i=>i.dataset.d='');
+  document.querySelectorAll('input[data-money]').forEach(i=>{i.dataset.d='';});
+  fromEl.value='';toEl.value='';multipleEl.checked=false;outageList=[];draftOutages=[];intEl.value='';durEl.value='';closeOutageModal();
   calcEf();date.value=today();toast.className='toast';
 },0));
 </script></body></html>
