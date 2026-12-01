@@ -2,27 +2,175 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#101b33;--blue:#3867f5;--ink:#17243b;--muted:#71809a;--line:#e6ebf3;--bg:#f3f6fc}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 8%,#e4edff 0,transparent 28%),var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink)}
-header{background:linear-gradient(115deg,#101b33,#1b3765);color:white;padding:20px max(20px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font:800 19px Manrope}.brand span{color:#68d8df}header a{color:#dce8ff;text-decoration:none;font-size:12px}main{max-width:1100px;margin:34px auto;padding:0 17px}.hero{margin-bottom:22px}.eyebrow{font-size:10px;color:#3867f5;font-weight:800;letter-spacing:1.5px}h1{font:800 32px Manrope;margin:7px 0}.desc{font-size:13px;color:var(--muted);line-height:1.6}.card{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 48px #1a31520b;overflow:hidden}.head{padding:20px 25px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.head b{font:700 15px Manrope}.body{padding:24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.field label{display:block;font-size:10px;font-weight:800;color:#485772;margin-bottom:7px;min-height:26px}input,select{width:100%;height:43px;border:1px solid #dce3ee;border-radius:10px;padding:0 11px;font:500 12px 'DM Sans';outline:none}input:focus,select:focus{border-color:#3867f5;box-shadow:0 0 0 3px #3867f51a}.section{font:800 12px Manrope;color:#34445f;margin:24px 0 13px;display:flex;gap:10px;align-items:center}.section:after{content:"";height:1px;background:var(--line);flex:1}.footer{padding:17px 24px;background:#fafbfe;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}button{border:0;border-radius:10px;padding:12px 18px;font:800 12px 'DM Sans';cursor:pointer}.primary{background:linear-gradient(110deg,#315efb,#4977ff);color:white}.secondary{background:#eef1f6;color:#46536a}.toast{display:none;padding:13px;border-radius:10px;font-size:12px;margin-top:15px}.ok{display:block;background:#eaf8f2;color:#087a55}.err{display:block;background:#fff0f1;color:#b52d44}.hint{font-size:10px;color:#8b97aa;margin-top:4px}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin:24px auto}.body{padding:17px}}@media(max-width:420px){.grid{grid-template-columns:1fr}h1{font-size:26px}.footer{flex-direction:column;align-items:stretch}.footer button{width:100%}}
+header{background:linear-gradient(115deg,#101b33,#1b3765);color:white;padding:20px max(20px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font:800 19px Manrope}.brand span{color:#68d8df}header a{color:#dce8ff;text-decoration:none;font-size:12px}main{max-width:1100px;margin:34px auto;padding:0 17px}.hero{margin-bottom:22px}.eyebrow{font-size:10px;color:#3867f5;font-weight:800;letter-spacing:1.5px}h1{font:800 32px Manrope;margin:7px 0}.desc{font-size:13px;color:var(--muted);line-height:1.6}.card{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 18px 48px #1a31520b;overflow:hidden}.head{padding:20px 25px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.head b{font:700 15px Manrope}.body{padding:24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.field label{display:block;font-size:10px;font-weight:800;color:#485772;margin-bottom:7px;min-height:26px}input,select{width:100%;height:43px;border:1px solid #dce3ee;border-radius:10px;padding:0 11px;font:500 12px 'DM Sans';outline:none}input:focus,select:focus{border-color:#3867f5;box-shadow:0 0 0 3px #3867f51a}.section{font:800 12px Manrope;color:#34445f;margin:24px 0 13px;display:flex;gap:10px;align-items:center}.section:after{content:"";height:1px;background:var(--line);flex:1}.footer{padding:17px 24px;background:#fafbfe;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}button{border:0;border-radius:10px;padding:12px 18px;font:800 12px 'DM Sans';cursor:pointer}button:disabled{opacity:.6;cursor:not-allowed}.primary{background:linear-gradient(110deg,#315efb,#4977ff);color:white}.secondary{background:#eef1f6;color:#46536a}.toast{display:none;padding:13px;border-radius:10px;font-size:12px;margin-top:15px}.ok{display:block;background:#eaf8f2;color:#087a55}.err{display:block;background:#fff0f1;color:#b52d44}.hint{font-size:10px;color:#8b97aa;margin-top:4px}
+/* Sin flechitas ni rueda del mouse en campos numéricos */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[readonly]{background:#f3f6fc;font-weight:700;color:#34445f}
+/* Modal de confirmación */
+.modal{position:fixed;inset:0;background:#101b33a6;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}.modal[hidden]{display:none}
+.dialog{background:white;border-radius:19px;width:100%;max-width:680px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px #0a142c55;outline:none}
+.mhead{padding:20px 24px;border-bottom:1px solid var(--line)}.mhead b{font:800 17px Manrope;display:block}.mhead span{font-size:12px;color:var(--muted);display:block;margin-top:5px;line-height:1.5}
+.mbody{padding:6px 24px 18px;overflow-y:auto}.msec{font:800 11px Manrope;color:#3867f5;letter-spacing:.8px;text-transform:uppercase;margin:18px 0 4px}
+.mrow{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}.mrow span:first-child{color:var(--muted)}.mrow span:last-child{font-weight:700;text-align:right;white-space:nowrap}.mrow .empty{color:#b3bccb;font-weight:500}
+.mmeta{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f3f6fc;border-radius:12px;padding:14px;margin-top:16px}.mmeta small{display:block;font-size:10px;font-weight:800;color:#485772}.mmeta b{font:800 15px Manrope}
+.mfoot{padding:16px 24px;background:#fafbfe;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.mfoot .toast{margin:0 0 0;flex:1}
+.merr{margin:0 24px 14px}
+.flash{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;background:#087a55;color:white;padding:13px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 14px 36px #087a5540;max-width:calc(100% - 32px)}.flash[hidden]{display:none}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{margin:24px auto}.body{padding:17px}}@media(max-width:420px){.grid{grid-template-columns:1fr}h1{font-size:26px}.footer{flex-direction:column;align-items:stretch}.footer button{width:100%}.mfoot{flex-direction:column-reverse}.mfoot button{width:100%}.mmeta{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class="brand">BD<span> / CONSOLIDADO</span></div><a href="index.html">← Volver al inicio</a></header>
 <main><div class="hero"><div class="eyebrow">REPORTE OPERATIVO · TIENDA</div><h1>Consolidado diario</h1><p class="desc">Registra los indicadores de operación de la sucursal. Cada envío se guarda como un nuevo reporte; los registros anteriores no se reemplazan. Los campos sin información pueden dejarse vacíos.</p></div>
-<section class="card"><div class="head"><b>Datos del reporte</b><span style="font-size:10px;color:#71809a">CAPTURA INDEPENDIENTE DEL INVENTARIO SKU</span></div><form id="opsForm"><div class="body">
+<section class="card"><div class="head"><b>Datos del reporte</b><span style="font-size:10px;color:#71809a">CAPTURA INDEPENDIENTE DEL INVENTARIO SKU</span></div><form id="opsForm" autocomplete="off"><div class="body">
 <div class="grid"><div class="field"><label for="store">TIENDA *</label><select id="store" required><option value="">Selecciona tienda</option></select></div><div class="field"><label for="date">FECHA DEL REPORTE *</label><input id="date" type="date" required></div></div>
 <div id="fields"></div><div class="toast" id="toast"></div></div><div class="footer"><button class="secondary" type="reset">Limpiar</button><button class="primary" id="send" type="submit">Guardar consolidado →</button></div></form></section>
 <p class="hint" style="text-align:center;margin:20px">BD · Registro histórico de indicadores operativos de tiendas</p></main>
+
+<div class="modal" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">
+<div class="mhead"><b id="mTitle">Revisa el consolidado antes de guardar</b><span>Verifica que los datos estén correctos. Si algo no cuadra, vuelve a corregirlo; si todo está bien, confirma para guardar.</span></div>
+<div class="mbody" id="mBody"></div>
+<div class="toast merr" id="mErr"></div>
+<div class="mfoot"><button class="secondary" id="mBack" type="button">← Corregir</button><button class="primary" id="mOk" type="button">Confirmar y guardar ✓</button></div>
+</div></div>
+<div class="flash" id="flash" hidden></div>
+
 <script src="api.js"></script>
 <script>
-const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
-const fields=[["total_clientes", "TOTAL CLIENTES EN TIENDA", "number"], ["total_facturas", "TOTAL FACTURAS", "number"], ["efectividad", "% EFECTIVIDAD", "decimal"], ["facturas_da_cuotas", "N° FACTURAS CON DA+CUOTAS", "number"], ["facturas_cashea", "N° FACTURAS CON CASHEA", "number"], ["venta_total_usd", "VENTA TOTAL TIENDA USD", "decimal"], ["facturas_1_producto", "Nº FACTURAS = 1 PRODUCTO", "number"], ["facturas_mas_2_productos", "Nº FACTURAS > 2 PRODUCTOS", "number"], ["cantidad_producto_oi", "CANTIDAD PRODUCTO OPORTUNIDAD INTELIGENTE", "number"], ["cantidad_producto_frio", "CANTIDAD PRODUCTO FRÍO", "number"], ["dolares_recibidos", "DÓLARES RECIBIDOS", "decimal"], ["euros_recibidos", "EUROS RECIBIDOS", "decimal"], ["cop_recibidos", "COP RECIBIDOS", "decimal"], ["clientes_por_cambio", "N° CLIENTES POR CAMBIO", "number"], ["clientes_asesoria_postventa", "N° CLIENTES DE ASESORÍA POSTVENTA", "number"], ["casos_da_cuotas", "N° CASOS ATENDIDOS DA+CUOTAS", "number"], ["pagos_cuotas", "N° PAGOS EN TIENDA DE CUOTAS", "number"], ["inventario_combustible_lts", "INV. ACTUAL DE COMBUSTIBLE (LTS)", "decimal"], ["combustible_comprado", "CANTIDAD DE GASOIL O GASOLINA COMPRADA EN EL DÍA", "decimal"], ["inventario_agua_bot", "INVENTARIO DE AGUA POTABLE (BOTELLONES)", "number"], ["agua_comprada", "CANTIDAD DE AGUA POTABLE COMPRADA HOY", "number"], ["interrupcion_electrica", "HUBO INTERRUPCIÓN ELÉCTRICA · DESDE Y HASTA", "text"]];
-const select=document.getElementById('store'),box=document.getElementById('fields'),date=document.getElementById('date');
-stores.forEach(x=>select.add(new Option(x,x)));date.value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+/* ---------- Datos ---------- */
+// #1 Tiendas en orden alfabético
+const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA']
+  .sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+
+// tipos: number (entero) · decimal (litros) · usd/eur/cop (montos con símbolo) · auto (calculado) · text
+const fields=[["total_clientes","TOTAL CLIENTES EN TIENDA","number"],["total_facturas","TOTAL FACTURAS","number"],["efectividad","% EFECTIVIDAD","auto"],["facturas_da_cuotas","N° FACTURAS CON DA+CUOTAS","number"],["facturas_cashea","N° FACTURAS CON CASHEA","number"],["venta_total_usd","VENTA TOTAL TIENDA USD","usd"],["facturas_1_producto","Nº FACTURAS = 1 PRODUCTO","number"],["facturas_mas_2_productos","Nº FACTURAS > 2 PRODUCTOS","number"],["cantidad_producto_oi","CANTIDAD PRODUCTO OPORTUNIDAD INTELIGENTE","number"],["cantidad_producto_frio","CANTIDAD PRODUCTO FRÍO","number"],["dolares_recibidos","DÓLARES RECIBIDOS","usd"],["euros_recibidos","EUROS RECIBIDOS","eur"],["cop_recibidos","COP RECIBIDOS","cop"],["clientes_por_cambio","N° CLIENTES POR CAMBIO","number"],["clientes_asesoria_postventa","N° CLIENTES DE ASESORÍA POSTVENTA","number"],["casos_da_cuotas","N° CASOS ATENDIDOS DA+CUOTAS","number"],["pagos_cuotas","N° PAGOS EN TIENDA DE CUOTAS","number"],["inventario_combustible_lts","INV. ACTUAL DE COMBUSTIBLE (LTS)","decimal"],["combustible_comprado","CANTIDAD DE GASOIL O GASOLINA COMPRADA EN EL DÍA","decimal"],["inventario_agua_bot","INVENTARIO DE AGUA POTABLE (BOTELLONES)","number"],["agua_comprada","CANTIDAD DE AGUA POTABLE COMPRADA HOY","number"],["interrupcion_electrica","HUBO INTERRUPCIÓN ELÉCTRICA · DESDE Y HASTA","text"]];
 const groups=[['Atención y facturación',0,8],['Ventas y medios de pago',8,13],['Servicio al cliente',13,17],['Servicios generales',17,22]];
-groups.forEach(([title,start,end])=>{let h=document.createElement('div');h.className='section';h.textContent=title;box.appendChild(h);let g=document.createElement('div');g.className='grid';fields.slice(start,end).forEach(([id,label,type])=>{let d=document.createElement('div');d.className='field';d.innerHTML=`<label for="${id}">${label}</label>${type==='text'?`<input id="${id}" type="text" placeholder="Ej. 10:00 am / 2:30 pm">`:`<input id="${id}" type="number" min="0" step="${type==='decimal'?'0.01':'1'}" placeholder="0">`}`;g.appendChild(d)});box.appendChild(g)});
+const SYM={usd:'$',eur:'€',cop:'COP'};
+
+const form=document.getElementById('opsForm'),select=document.getElementById('store'),box=document.getElementById('fields'),date=document.getElementById('date'),toast=document.getElementById('toast');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+stores.forEach(x=>select.add(new Option(x,x)));date.value=today();
+
+/* ---------- Construcción del formulario ---------- */
+groups.forEach(([title,start,end])=>{
+  const h=document.createElement('div');h.className='section';h.textContent=title;box.appendChild(h);
+  const g=document.createElement('div');g.className='grid';
+  fields.slice(start,end).forEach(([id,label,type])=>{
+    const d=document.createElement('div');d.className='field';
+    let input;
+    if(type==='text') input=`<input id="${id}" type="text" placeholder="Ej. 10:00 am / 2:30 pm">`;
+    else if(SYM[type]) input=`<input id="${id}" type="text" inputmode="numeric" data-money="${SYM[type]}" placeholder="${SYM[type]} 0,00">`;
+    else if(type==='auto') input=`<input id="${id}" type="number" readonly tabindex="-1" placeholder="Automático"><div class="hint">Se calcula solo: Total facturas ÷ Total clientes × 100</div>`;
+    else input=`<input id="${id}" type="number" min="0" step="${type==='decimal'?'0.01':'1'}" placeholder="0">`;
+    d.innerHTML=`<label for="${id}">${label}</label>${input}`;g.appendChild(d);
+  });
+  box.appendChild(g);
+});
+
+/* ---------- Efectividad automática ---------- */
 const ef=document.getElementById('efectividad'),tc=document.getElementById('total_clientes'),tf=document.getElementById('total_facturas');
-ef.readOnly=true;ef.placeholder='Automático';ef.style.background='#f3f6fc';ef.style.fontWeight='700';ef.tabIndex=-1;
-ef.insertAdjacentHTML('afterend','<div class="hint">Se calcula solo: Total facturas ÷ Total clientes × 100</div>');
 const calcEf=()=>{const c=parseFloat(tc.value),f=parseFloat(tf.value);ef.value=(c>0&&f>=0)?((f/c)*100).toFixed(2):''};
 tc.addEventListener('input',calcEf);tf.addEventListener('input',calcEf);
-document.getElementById('opsForm').addEventListener('reset',()=>setTimeout(()=>{calcEf();date.value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);document.getElementById('toast').className='toast'},0));
-document.getElementById('opsForm').addEventListener('submit',async e=>{e.preventDefault();let payload={store:select.value,report_date:date.value,data:{}};fields.forEach(([id,label,type])=>payload.data[id]=document.getElementById(id).value);let toast=document.getElementById('toast'),btn=document.getElementById('send');if(!payload.store||!payload.report_date){toast.textContent='Selecciona la tienda y la fecha.';toast.className='toast err';return}btn.disabled=true;btn.textContent='Guardando...';try{await apiSaveOps(payload);toast.textContent='✓ Reporte operativo guardado. Los reportes anteriores se mantienen.';toast.className='toast ok'}catch(err){toast.textContent='Error: '+err.message;toast.className='toast err'}finally{btn.disabled=false;btn.textContent='Guardar consolidado →'}});
+
+/* ---------- #3 y #4 Montos con símbolo y autoajuste sin coma ---------- */
+// Se escriben solo dígitos; los dos últimos son los decimales y todo se va corriendo: 1 2 3 4 5 → 123,45
+const fmtDigits=d=>{const p=d.padStart(3,'0'),int=p.slice(0,-2).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return int+','+p.slice(-2)};
+const rawFromDigits=d=>{if(!d)return '';const p=d.padStart(3,'0');return p.slice(0,-2)+'.'+p.slice(-2)};
+document.querySelectorAll('input[data-money]').forEach(el=>{
+  const sym=el.dataset.money;
+  el.addEventListener('input',e=>{
+    const prev=el.dataset.d||'';
+    let d=el.value.replace(/\D/g,'');
+    // si se borró un separador (punto/coma), quitar igualmente un dígito
+    if(e.inputType&&e.inputType.startsWith('delete')&&d===prev&&prev)d=prev.slice(0,-1);
+    d=d.replace(/^0+(?=\d)/,'').slice(0,14);
+    el.dataset.d=d;
+    el.value=d?`${sym} ${fmtDigits(d)}`:'';
+  });
+  el.addEventListener('focus',()=>setTimeout(()=>{const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}},0));
+});
+
+/* ---------- #5 Sin rueda del mouse (ni teclas raras) en números ---------- */
+document.addEventListener('wheel',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=number]'))t.blur()},{passive:true});
+form.addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input[type=number]')&&['e','E','+','-'].includes(e.key))e.preventDefault()});
+
+/* ---------- #2 Enter pasa a la siguiente casilla ---------- */
+form.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  const t=e.target;if(!t.matches||!t.matches('input,select'))return;
+  e.preventDefault();
+  const list=[...form.querySelectorAll('input,select')].filter(x=>!x.readOnly&&!x.disabled&&x.type!=='hidden');
+  const i=list.indexOf(t);
+  if(i>-1&&i<list.length-1){const n=list[i+1];n.focus();if(n.select&&n.tagName==='INPUT'&&n.type!=='date')n.select()}
+  else form.requestSubmit(); // última casilla: Enter abre la revisión
+});
+
+/* ---------- Valores y formato ---------- */
+const getVal=([id,,type])=>{const el=document.getElementById(id);return SYM[type]?rawFromDigits(el.dataset.d||''):el.value};
+const showVal=([id,,type],v)=>{
+  if(v===''||v==null)return null;
+  if(SYM[type]){return `${SYM[type]} ${fmtDigits(document.getElementById(id).dataset.d||'')}`}
+  if(type==='auto')return v+' %';
+  return v;
+};
+
+/* ---------- #6 Modal de confirmación ---------- */
+const modal=document.getElementById('modal'),mBody=document.getElementById('mBody'),mErr=document.getElementById('mErr'),mOk=document.getElementById('mOk'),mBack=document.getElementById('mBack'),flash=document.getElementById('flash');
+let pending=null,saving=false;
+
+function openModal(payload){
+  pending=payload;mBody.innerHTML='';mErr.className='toast merr';
+  const meta=document.createElement('div');meta.className='mmeta';
+  [['TIENDA',payload.store],['FECHA DEL REPORTE',payload.report_date.split('-').reverse().join('/')]].forEach(([k,v])=>{const d=document.createElement('div');d.innerHTML='<small></small><b></b>';d.children[0].textContent=k;d.children[1].textContent=v;meta.appendChild(d)});
+  mBody.appendChild(meta);
+  groups.forEach(([title,start,end])=>{
+    const s=document.createElement('div');s.className='msec';s.textContent=title;mBody.appendChild(s);
+    fields.slice(start,end).forEach(f=>{
+      const row=document.createElement('div');row.className='mrow';
+      const a=document.createElement('span'),b=document.createElement('span');
+      a.textContent=f[1];
+      const shown=showVal(f,payload.data[f[0]]);
+      if(shown===null){b.textContent='—';b.className='empty'}else b.textContent=shown;
+      row.append(a,b);mBody.appendChild(row);
+    });
+  });
+  modal.hidden=false;document.body.style.overflow='hidden';
+  modal.querySelector('.dialog').focus();mBody.scrollTop=0;
+}
+function closeModal(){if(saving)return;modal.hidden=true;document.body.style.overflow='';pending=null}
+
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const payload={store:select.value,report_date:date.value,data:{}};
+  fields.forEach(f=>payload.data[f[0]]=getVal(f));
+  if(!payload.store||!payload.report_date){toast.textContent='Selecciona la tienda y la fecha.';toast.className='toast err';return}
+  toast.className='toast';
+  openModal(payload);
+});
+
+mBack.addEventListener('click',closeModal);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
+
+mOk.addEventListener('click',async()=>{
+  if(!pending||saving)return;
+  saving=true;mOk.disabled=mBack.disabled=true;mOk.textContent='Guardando...';mErr.className='toast merr';
+  const payload=pending;
+  try{
+    await apiSaveOps(payload);
+    saving=false;closeModal();
+    form.reset(); // el formulario queda en blanco para el siguiente consolidado
+    window.scrollTo({top:0,behavior:'smooth'});
+    setTimeout(()=>{select.focus();showFlash(`✓ Consolidado de ${payload.store} guardado. Puedes llenar el siguiente.`)},30);
+  }catch(err){
+    mErr.textContent='Error: '+err.message+'. Tus datos siguen aquí; puedes intentar de nuevo.';mErr.className='toast merr err';
+  }finally{
+    saving=false;mOk.disabled=mBack.disabled=false;mOk.textContent='Confirmar y guardar ✓';
+  }
+});
+
+let flashT;function showFlash(msg){flash.textContent=msg;flash.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>flash.hidden=true,5000)}
+
+/* ---------- Limpiar / reiniciar ---------- */
+form.addEventListener('reset',()=>setTimeout(()=>{
+  document.querySelectorAll('input[data-money]').forEach(i=>i.dataset.d='');
+  calcEf();date.value=today();toast.className='toast';
+},0));
 </script></body></html>
