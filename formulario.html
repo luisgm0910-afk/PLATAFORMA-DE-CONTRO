@@ -30,6 +30,25 @@
 #fields{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){#fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){#fields{grid-template-columns:1fr}}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:#101b337a;z-index:1000;padding:20px;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 70px #08152b55}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-head h2{font:800 18px Manrope;margin:0;color:var(--ink)}
+.modal-body{padding:20px 24px}
+.review-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.review-meta div,.review-total{background:#f5f8ff;border:1px solid #e1e9fb;border-radius:11px;padding:12px}
+.review-meta small,.review-total small{display:block;color:#71809a;font-size:10px;font-weight:800;letter-spacing:.6px;margin-bottom:5px}
+.review-meta strong{font-size:13px}
+.review-table{width:100%;border-collapse:collapse;font-size:12px}
+.review-table th,.review-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right}
+.review-table th:first-child,.review-table td:first-child{text-align:left}
+.review-table th{color:#71809a;font-size:10px;letter-spacing:.5px}
+.review-total{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-weight:800}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;background:#fbfcfe;border-top:1px solid var(--line)}
+.modal-actions button{min-width:130px}
+@media(max-width:520px){.modal-overlay{padding:10px}.modal-head,.modal-body{padding:16px}.modal-actions{padding:13px 16px}.review-meta{grid-template-columns:1fr}.review-table th,.review-table td{padding:8px 4px;font-size:11px}}
 </style></head>
 <body>
 <header class="top"><div><div class="brand">NEXUS<span> / SKU</span></div><small>Portal de captura · Control de tiendas</small></div><a class="back-home" href="index.html" aria-label="Volver al inicio">⌂ <span>Volver al inicio</span></a></header>
@@ -47,8 +66,8 @@
 </main>
 <script src="api.js"></script>
 <script>
-const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
-const fields=['OUTLET','DEFECTO','ACTIVO FIJO','TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO'];
+const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'].sort((a,b)=>a.localeCompare(b,'es'));
+const fields=['TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO','OUTLET','DEFECTO','ACTIVO FIJO'];
 const store=document.getElementById('store'), fieldBox=document.getElementById('fields');
 const dateInput=document.getElementById('reportDate');
 const localToday=new Date();dateInput.value=new Date(localToday.getTime()-localToday.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -57,12 +76,84 @@ fields.forEach((f,i)=>{let d=document.createElement('div');d.className='category
 function updateTotal(){let sku=fields.reduce((s,f,i)=>s+(Number(document.getElementById('sku'+i).value)||0),0),units=fields.reduce((s,f,i)=>s+(Number(document.getElementById('unit'+i).value)||0),0);document.getElementById('skuTotal').textContent=sku.toLocaleString('es-VE');document.getElementById('unitsTotal').textContent=units.toLocaleString('es-VE')}
 store.addEventListener('change',()=>{document.getElementById('storeName').textContent=store.value||'Sin seleccionar';document.getElementById('storeState').textContent=store.value?'Lista para captura':'Esperando selección';});
 document.getElementById('reportForm').addEventListener('reset',()=>setTimeout(()=>{document.getElementById('storeName').textContent='Sin seleccionar';document.getElementById('storeState').textContent='Esperando selección';document.getElementById('toast').className='toast';updateTotal();dateInput.value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);},0));
-document.getElementById('reportForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=document.getElementById('send'),toast=document.getElementById('toast');
+
+const form=document.getElementById('reportForm');
+const reviewModal=document.getElementById('reviewModal');
+const reviewContent=document.getElementById('reviewContent');
+const confirmSave=document.getElementById('confirmSave');
+let pendingPayload=null;
+
+function buildPayload(){
  const payload={store:store.value,report_date:dateInput.value,values:{},units:{}};
- fields.forEach((f,i)=>{payload.values[f]=document.getElementById('sku'+i).value===''?0:Number(document.getElementById('sku'+i).value);payload.units[f]=document.getElementById('unit'+i).value===''?0:Number(document.getElementById('unit'+i).value)});
- if(!payload.store||!payload.report_date||[...Object.values(payload.values),...Object.values(payload.units)].some(v=>!Number.isInteger(v)||v<0)){toast.textContent='Selecciona la tienda y fecha, y verifica que las cantidades sean enteros iguales o mayores que cero.';toast.className='toast err';return;}
- btn.disabled=true;btn.textContent='Enviando...';
- try{await apiSaveSku(payload);toast.textContent='✓ Reporte de '+payload.store+' guardado en el histórico con fecha '+payload.report_date+'. Los reportes anteriores se conservan.';toast.className='toast ok';document.getElementById('storeState').textContent='Enviado · '+new Date().toLocaleTimeString();}catch(err){toast.textContent='No se pudo enviar: '+err.message+'. Verifica la conexión con el servidor.';toast.className='toast err';}finally{btn.disabled=false;btn.innerHTML='Enviar reporte <span>→</span>';}
+ fields.forEach((f,i)=>{
+  payload.values[f]=document.getElementById('sku'+i).value===''?0:Number(document.getElementById('sku'+i).value);
+  payload.units[f]=document.getElementById('unit'+i).value===''?0:Number(document.getElementById('unit'+i).value);
+ });
+ return payload;
+}
+function showReview(payload){
+ const rows=fields.map(f=>`<tr><td>${f}</td><td>${payload.values[f].toLocaleString('es-VE')}</td><td>${payload.units[f].toLocaleString('es-VE')}</td></tr>`).join('');
+ const totalSku=Object.values(payload.values).reduce((a,b)=>a+b,0);
+ const totalUnits=Object.values(payload.units).reduce((a,b)=>a+b,0);
+ reviewContent.innerHTML=`
+  <div class="review-meta">
+   <div><small>TIENDA</small><strong>${payload.store}</strong></div>
+   <div><small>FECHA DEL REPORTE</small><strong>${payload.report_date}</strong></div>
+  </div>
+  <table class="review-table"><thead><tr><th>DEPARTAMENTO</th><th>SKU</th><th>UNIDADES</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="review-total"><span>TOTAL GENERAL</span><span>${totalSku.toLocaleString('es-VE')} SKU · ${totalUnits.toLocaleString('es-VE')} unidades</span></div>`;
+ reviewModal.classList.add('open');
+ confirmSave.focus();
+}
+function closeReview(){reviewModal.classList.remove('open');}
+document.getElementById('closeReview').addEventListener('click',closeReview);
+document.getElementById('editReview').addEventListener('click',closeReview);
+reviewModal.addEventListener('click',e=>{if(e.target===reviewModal)closeReview();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&reviewModal.classList.contains('open'))closeReview();});
+
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const toast=document.getElementById('toast');
+ const payload=buildPayload();
+ if(!payload.store||!payload.report_date||[...Object.values(payload.values),...Object.values(payload.units)].some(v=>!Number.isInteger(v)||v<0)){
+  toast.textContent='Selecciona la tienda y fecha, y verifica que las cantidades sean enteros iguales o mayores que cero.';
+  toast.className='toast err';return;
+ }
+ pendingPayload=payload;
+ showReview(payload);
 });
+
+confirmSave.addEventListener('click',async()=>{
+ if(!pendingPayload)return;
+ const btn=document.getElementById('send'),toast=document.getElementById('toast');
+ confirmSave.disabled=true;confirmSave.textContent='Guardando...';btn.disabled=true;
+ try{
+  await apiSaveSku(pendingPayload);
+  closeReview();
+  toast.textContent='✓ Consolidado de '+pendingPayload.store+' guardado correctamente con fecha '+pendingPayload.report_date+'. El formulario está listo para un nuevo registro.';
+  toast.className='toast ok';
+  form.reset();
+  pendingPayload=null;
+ }catch(err){
+  toast.textContent='No se pudo guardar: '+err.message+'. Verifica la conexión con el servidor.';
+  toast.className='toast err';
+ }finally{
+  confirmSave.disabled=false;confirmSave.textContent='Confirmar y guardar';btn.disabled=false;
+ }
+});
+
+// Enter moves to the next data field instead of submitting prematurely.
+form.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.target.tagName==='BUTTON')return;
+ const controls=[...form.querySelectorAll('select:not([disabled]),input:not([disabled])')]
+  .filter(el=>el.type!=='hidden'&&el.type!=='reset'&&el.type!=='submit');
+ const index=controls.indexOf(e.target);
+ if(index>=0){e.preventDefault();const next=controls[index+1];if(next)next.focus();}
+});
+
+// Prevent the mouse wheel from changing number values accidentally.
+document.querySelectorAll('input[type="number"]').forEach(input=>{
+ input.addEventListener('wheel',e=>{if(document.activeElement===input){e.preventDefault();input.blur();}}, {passive:false});
+});
+
 </script></body></html>
