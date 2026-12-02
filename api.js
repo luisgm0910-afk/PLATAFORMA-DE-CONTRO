@@ -27,7 +27,7 @@ async function sbAuth(body,grant){sbCheckCfg();const r=await fetch(SUPABASE_URL+
 const sbLogin=(email,password)=>sbAuth({email,password},'password');
 async function sbToken(){const s=sbSession();if(!s)throw Error('SESSION');if(Date.now()<s.expires_at)return s.access_token;try{return await sbAuth({refresh_token:s.refresh_token},'refresh_token')}catch(e){sbLogout();throw Error('SESSION')}}
 /* ---- Leer (solo la central, con sesión). Pagina de 1000 en 1000 ---- */
-async function sbList(table,cols){const tok=await sbToken(),out=[],PS=1000;for(let off=0;;off+=PS){const r=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?select='+cols+'&order=report_date.desc,id.desc&limit='+PS+'&offset='+off,{headers:sbH(tok)});if(r.status===401){sbLogout();throw Error('SESSION')}if(!r.ok)throw Error(await sbErr(r));const rows=await r.json();out.push(...rows);if(rows.length<PS)break}return out}
+async function sbList(table,cols){const tok=await sbToken(),out=[],PS=1000;for(let off=0;;off+=PS){const r=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?select='+cols+'&order=report_date.desc,id.desc&limit='+PS+'&offset='+off,{headers:sbH(tok)});if(r.status===401||r.status===403){sbLogout();throw Error('SESSION')}if(!r.ok)throw Error(await sbErr(r));const rows=await r.json();out.push(...rows);if(rows.length<PS)break}return out}
 const apiListSku=async()=>(await sbList('sku_reports','id,store,report_date,values_json,units_json,created_at')).map(r=>({id:r.id,store:r.store,report_date:r.report_date,values:r.values_json||{},units:r.units_json||{},created_at:r.created_at}));
 const apiListOps=async()=>(await sbList('store_reports','id,store,report_date,data_json,created_at')).map(r=>({id:r.id,store:r.store,report_date:r.report_date,data:r.data_json||{},created_at:r.created_at}));
 
@@ -50,8 +50,20 @@ async function apiImportSku(rows){await sbImport('sku_reports',rows.map(r=>({id:
 async function apiImportOps(rows){await sbImport('store_reports',rows.map(r=>({id:r.id,...sbCleanOps(r),created_at:r.created_at})))}
 
 /* Reportes diarios */
+async function sbOptimizeEvidenceImage(file){
+ if(!file||!file.type?.startsWith('image/'))return file;
+ try{
+  const bitmap=await createImageBitmap(file);const max=1600,scale=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
+  if(scale>=1&&file.size<700*1024){bitmap.close?.();return file}
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!blob)return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+ }catch(e){return file}
+}
 async function sbUploadEvidence(file,store,kind,date){
  if(!file)return null;
+ file=await sbOptimizeEvidenceImage(file);
  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
  const path=`${kind}/${date}/${store.replace(/[^a-zA-Z0-9_-]/g,'_')}_${Date.now()}_${safe}`;
  const r=await fetch(SUPABASE_URL+'/storage/v1/object/daily-evidence/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});
@@ -76,3 +88,11 @@ async function apiSaveDailyReport(p){
 }
 async function apiListDailyReports(){return sbList('daily_reports','id,store,report_date,report_time,kind,sent_by,evidence_url,has_crossings,crossings_text,excel_url,pdf_url,created_at')}
 async function apiDeleteDailyReport(id){await sbDelete('daily_reports',id)}
+async function apiDeleteDailyReports(ids){
+ const clean=[...new Set((ids||[]).map(x=>String(x)).filter(x=>/^\d+$/.test(x)))];
+ if(!clean.length)throw Error('No hay reportes válidos seleccionados');
+ const query='?id=in.('+clean.join(',')+')';
+ const rows=await sbWrite('DELETE','daily_reports',query,undefined,'return=representation');
+ if(rows.length!==clean.length)throw Error('Se eliminaron '+rows.length+' de '+clean.length+' reportes. Verifica los permisos DELETE/RLS.');
+ return rows.length;
+}
