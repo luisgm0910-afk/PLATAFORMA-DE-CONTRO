@@ -27,7 +27,7 @@ async function sbAuth(body,grant){sbCheckCfg();const r=await fetch(SUPABASE_URL+
 const sbLogin=(email,password)=>sbAuth({email,password},'password');
 async function sbToken(){const s=sbSession();if(!s)throw Error('SESSION');if(Date.now()<s.expires_at)return s.access_token;try{return await sbAuth({refresh_token:s.refresh_token},'refresh_token')}catch(e){sbLogout();throw Error('SESSION')}}
 /* ---- Leer (solo la central, con sesión). Pagina de 1000 en 1000 ---- */
-async function sbList(table,cols){const tok=await sbToken(),out=[],PS=1000;for(let off=0;;off+=PS){const r=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?select='+cols+'&order=report_date.desc,id.desc&limit='+PS+'&offset='+off,{headers:sbH(tok)});if(r.status===401||r.status===403){sbLogout();throw Error('SESSION')}if(!r.ok)throw Error(await sbErr(r));const rows=await r.json();out.push(...rows);if(rows.length<PS)break}return out}
+async function sbList(table,cols){const tok=await sbToken(),out=[],PS=1000;for(let off=0;;off+=PS){const r=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?select='+cols+'&order=report_date.desc,id.desc&limit='+PS+'&offset='+off,{headers:sbH(tok)});if(r.status===401){sbLogout();throw Error('SESSION')}if(!r.ok)throw Error(await sbErr(r));const rows=await r.json();out.push(...rows);if(rows.length<PS)break}return out}
 const apiListSku=async()=>(await sbList('sku_reports','id,store,report_date,values_json,units_json,created_at')).map(r=>({id:r.id,store:r.store,report_date:r.report_date,values:r.values_json||{},units:r.units_json||{},created_at:r.created_at}));
 const apiListOps=async()=>(await sbList('store_reports','id,store,report_date,data_json,created_at')).map(r=>({id:r.id,store:r.store,report_date:r.report_date,data:r.data_json||{},created_at:r.created_at}));
 
