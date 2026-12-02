@@ -48,3 +48,31 @@ async function apiUpdateOps(id,p){await sbPatch('store_reports',id,sbCleanOps(p)
 async function sbImport(table,rows){for(let i=0;i<rows.length;i+=500)await sbWrite('POST',table+'?on_conflict=id','',rows.slice(i,i+500),'resolution=merge-duplicates,return=minimal'.replace('return=minimal','return=representation'))}
 async function apiImportSku(rows){await sbImport('sku_reports',rows.map(r=>({id:r.id,...sbCleanSku(r),created_at:r.created_at})))}
 async function apiImportOps(rows){await sbImport('store_reports',rows.map(r=>({id:r.id,...sbCleanOps(r),created_at:r.created_at})))}
+
+/* Reportes diarios */
+async function sbUploadEvidence(file,store,kind,date){
+ if(!file)return null;
+ const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const path=`${kind}/${date}/${store.replace(/[^a-zA-Z0-9_-]/g,'_')}_${Date.now()}_${safe}`;
+ const r=await fetch(SUPABASE_URL+'/storage/v1/object/daily-evidence/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});
+ if(!r.ok)throw Error('No se pudo subir '+file.name+': '+await sbErr(r));
+ return SUPABASE_URL+'/storage/v1/object/public/daily-evidence/'+path;
+}
+async function apiSaveDailyReport(p){
+ const store=String(p.store||'').trim(),date=p.report_date,kind=p.kind;
+ if(!SB_STORES.includes(store)||!sbDate(date))throw Error('Tienda o fecha inválida');
+ if(!['escaneo','ciclico'].includes(kind))throw Error('Tipo de reporte inválido');
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.report_time||''))throw Error('Indica una hora válida');
+ if(!p.evidence)throw Error('Adjunta la captura requerida');
+ const row={store,report_date:date,report_time:p.report_time,kind,evidence_url:await sbUploadEvidence(p.evidence,store,kind,date)};
+ if(kind==='ciclico'){
+  row.sent_by=String(p.sent_by||'').trim();if(!row.sent_by)throw Error('Indica quién envió el cíclico');
+  row.has_crossings=String(p.has_crossings)==='true';row.crossings_text=String(p.crossings_text||'').trim();
+  if(row.has_crossings&&!row.crossings_text)throw Error('Describe el o los cruces de inventario');
+  if(p.excel)row.excel_url=await sbUploadEvidence(p.excel,store,kind,date);
+  if(p.pdf)row.pdf_url=await sbUploadEvidence(p.pdf,store,kind,date);
+ }
+ await sbInsert('daily_reports',row);
+}
+async function apiListDailyReports(){return sbList('daily_reports','id,store,report_date,report_time,kind,sent_by,evidence_url,has_crossings,crossings_text,excel_url,pdf_url,created_at')}
+async function apiDeleteDailyReport(id){await sbDelete('daily_reports',id)}
