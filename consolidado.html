@@ -69,7 +69,7 @@ groups.forEach(([title,start,end])=>{
     let input;
     if(type==='outage') input=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:9px"><div><label for="outageFrom">DESDE</label><input id="outageFrom" type="time"></div><div><label for="outageTo">HASTA</label><input id="outageTo" type="time"></div></div><label class="outage-toggle"><input id="multipleOutages" type="checkbox"> Se fue la luz varias veces (agregar varios cortes)</label><input id="${id}" type="text" readonly placeholder="Se reflejarán aquí los horarios registrados" style="margin-top:8px"><div class="hint">Activa la opción para registrar todos los cortes en una ventana.</div>`;
     else if(type==='text') input=`<input id="${id}" type="text" placeholder="Ej. 10:00 am / 2:30 pm">`;
-    else if(SYM[type]) input=`<input id="${id}" type="text" inputmode="numeric" data-money="${SYM[type]}" placeholder="${SYM[type]} 0,00">`;
+    else if(SYM[type]) input=`<input id="${id}" type="text" inputmode="decimal" data-money="${SYM[type]}" placeholder="${SYM[type]} 0,00">`;
     else if(type==='autotext') input=`<input id="${id}" type="text" readonly tabindex="-1" placeholder="Automático"><div class="hint">Se calcula con las horas del campo anterior. Si hubo varias, sepáralas con coma.</div>`;
     else if(type==='auto') input=`<input id="${id}" type="number" readonly tabindex="-1" placeholder="Automático"><div class="hint">Se calcula solo: Total facturas ÷ Total clientes × 100</div>`;
     else input=`<input id="${id}" type="number" min="0" step="${type==='decimal'?'0.01':'1'}" placeholder="0">`;
@@ -148,34 +148,46 @@ document.getElementById('saveOutages').addEventListener('click',()=>{
   outageList=valid;fromEl.value='';toEl.value='';
   multipleEl.checked=outageList.length>0;refreshOutages();closeOutageModal();
 });
-/* ---------- Montos: enteros por defecto y centavos al ingresar 4+ dígitos ---------- */
-const fmtAmount=(digits)=>{
-  if(!digits)return '';
-  const whole=digits.length<=3?digits:digits.slice(0,-2);
-  const cents=digits.length<=3?'00':digits.slice(-2);
-  const int=whole.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-  return int+','+cents;
+/* ---------- Montos: se escribe el número tal cual; los decimales solo si pulsas coma ---------- */
+// dataset.d guarda lo tecleado en formato "1234" o "1234,5" (coma = decimal)
+const thousands=i=>i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fmtAmount=(t,final=true)=>{
+  if(!t)return '';
+  const [i,dec]=t.split(',');
+  const hasComma=t.includes(',');
+  if(final)return thousands(i||'0')+','+((dec||'')+'00').slice(0,2);
+  return thousands(i||'0')+(hasComma?','+(dec||''):'');
 };
-const rawAmount=digits=>{
-  if(!digits)return '';
-  const whole=digits.length<=3?digits:digits.slice(0,-2);
-  const cents=digits.length<=3?'00':digits.slice(-2);
-  return whole+'.'+cents;
+const rawAmount=t=>{
+  if(!t)return '';
+  const [i,dec]=t.split(',');
+  return (i||'0')+'.'+((dec||'')+'00').slice(0,2);
 };
 document.querySelectorAll('input[data-money]').forEach(el=>{
   const sym=el.dataset.money;
-  el.addEventListener('input',e=>{
-    let d=el.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'').slice(0,14);
-    if(e.inputType&&e.inputType.startsWith('delete')&&!d&&el.dataset.d) d='';
+  const parse=v=>{
+    v=v.split(sym).join('').replace(/[^\d,]/g,'');
+    const k=v.indexOf(',');
+    let i=(k<0?v:v.slice(0,k)).replace(/,/g,'').replace(/^0+(?=\d)/,'').slice(0,12);
+    if(k<0)return i;
+    const dec=v.slice(k+1).replace(/,/g,'').slice(0,2);
+    return (i||'0')+','+dec;
+  };
+  const finish=()=>{const d=el.dataset.d||'';if(d)el.value=`${sym} ${fmtAmount(d,true)}`;};
+  el.addEventListener('input',()=>{
+    const d=parse(el.value);
     el.dataset.d=d;
-    el.value=d?`${sym} ${fmtAmount(d)}`:'';
+    el.value=d?`${sym} ${fmtAmount(d,false)}`:'';
   });
   el.addEventListener('keydown',e=>{
-    if(e.key==='Enter'){
+    if(e.key==='.'||e.key===','){ // punto o coma = separador decimal
+      e.preventDefault();
       const d=el.dataset.d||'';
-      if(d)el.value=`${sym} ${fmtAmount(d)}`;
+      if(!d.includes(',')){el.dataset.d=(d||'0')+',';el.value=`${sym} ${fmtAmount(el.dataset.d,false)}`;}
     }
+    if(e.key==='Enter')finish();
   });
+  el.addEventListener('blur',finish);
   el.addEventListener('focus',()=>setTimeout(()=>{const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}},0));
 });
 /* ---------- #5 Sin rueda del mouse (ni teclas raras) en números ---------- */
