@@ -59,7 +59,7 @@
   <div class="grid" style="grid-template-columns:1fr 1fr;align-items:end"><div class="field"><label for="store">Selecciona tu tienda <span class="required">*</span></label><select class="select" id="store" required><option value="">Elige la sucursal...</option></select></div><div class="field"><label for="reportDate">Fecha del reporte <span class="required">*</span></label><input id="reportDate" type="date" required></div></div>
   <div class="storebox"><div><small>SUCURSAL SELECCIONADA</small><br><strong id="storeName">Sin seleccionar</strong></div><span class="store-state" id="storeState">Esperando selección</span></div>
   <div class="section">Cantidades por departamento</div><div class="grid" id="fields"></div>
-  <div class="totalbox"><div><small>TOTAL SKU · CÁLCULO AUTOMÁTICO</small><span>Los totales de SKU y unidades se actualizan automáticamente</span></div><div style="text-align:right"><strong id="skuTotal">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">SKU</small><strong id="unitsTotal" style="font-size:20px;color:#15966e">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">UNIDADES</small></div></div>
+  <div class="totalbox"><div><small>TOTAL SKU ACTIVO · CÁLCULO AUTOMÁTICO</small><span>Solo suma los SKU y unidades activos. Outlet, Defecto y Activo Fijo se capturan pero no se suman.</span></div><div style="text-align:right"><strong id="skuTotal">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">SKU</small><strong id="unitsTotal" style="font-size:20px;color:#15966e">0</strong><small style="display:block;color:#71809a;font-size:9px;font-weight:800">UNIDADES</small></div></div>
   <div class="toast" id="toast" role="status"></div>
  </div><div class="actions"><button class="secondary" type="reset">Limpiar formulario</button><button class="primary" id="send" type="submit">Enviar reporte <span>→</span></button></div></form>
  </section>
@@ -82,12 +82,13 @@
 <script>
 const stores=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'].sort((a,b)=>a.localeCompare(b,'es'));
 const fields=['TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO','OUTLET','DEFECTO','ACTIVO FIJO'];
+const noSum=['OUTLET','DEFECTO','ACTIVO FIJO']; // se capturan y se muestran, pero NO entran en el total automático
 const store=document.getElementById('store'), fieldBox=document.getElementById('fields');
 const dateInput=document.getElementById('reportDate');
 const localToday=new Date();dateInput.value=new Date(localToday.getTime()-localToday.getTimezoneOffset()*60000).toISOString().slice(0,10);
 stores.forEach(s=>store.add(new Option(s,s)));
-fields.forEach((f,i)=>{let d=document.createElement('div');d.className='category-card';d.innerHTML=`<div class="cat-title">${String(i+1).padStart(2,'0')} · ${f}</div><div class="pair-grid"><div><label for="sku${i}">SKU</label><input id="sku${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label for="unit${i}">UNIDADES</label><input id="unit${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>`;fieldBox.appendChild(d);['sku'+i,'unit'+i].forEach(id=>document.getElementById(id).addEventListener('input',updateTotal))});
-function updateTotal(){let sku=fields.reduce((s,f,i)=>s+(Number(document.getElementById('sku'+i).value)||0),0),units=fields.reduce((s,f,i)=>s+(Number(document.getElementById('unit'+i).value)||0),0);document.getElementById('skuTotal').textContent=sku.toLocaleString('es-VE');document.getElementById('unitsTotal').textContent=units.toLocaleString('es-VE')}
+fields.forEach((f,i)=>{let d=document.createElement('div');d.className='category-card';d.innerHTML=`<div class="cat-title">${String(i+1).padStart(2,'0')} · ${f}${noSum.includes(f)?' <span style="font-weight:600;color:#9aa5b6;font-size:9px">· no suma</span>':''}</div><div class="pair-grid"><div><label for="sku${i}">SKU</label><input id="sku${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label for="unit${i}">UNIDADES</label><input id="unit${i}" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div></div>`;fieldBox.appendChild(d);['sku'+i,'unit'+i].forEach(id=>document.getElementById(id).addEventListener('input',updateTotal))});
+function updateTotal(){let sku=fields.reduce((s,f,i)=>noSum.includes(f)?s:s+(Number(document.getElementById('sku'+i).value)||0),0),units=fields.reduce((s,f,i)=>noSum.includes(f)?s:s+(Number(document.getElementById('unit'+i).value)||0),0);document.getElementById('skuTotal').textContent=sku.toLocaleString('es-VE');document.getElementById('unitsTotal').textContent=units.toLocaleString('es-VE')}
 store.addEventListener('change',()=>{document.getElementById('storeName').textContent=store.value||'Sin seleccionar';document.getElementById('storeState').textContent=store.value?'Lista para captura':'Esperando selección';});
 document.getElementById('reportForm').addEventListener('reset',()=>setTimeout(()=>{document.getElementById('storeName').textContent='Sin seleccionar';document.getElementById('storeState').textContent='Esperando selección';document.getElementById('toast').className='toast';updateTotal();dateInput.value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);},0));
 
@@ -106,16 +107,16 @@ function buildPayload(){
  return payload;
 }
 function showReview(payload){
- const rows=fields.map(f=>`<tr><td>${f}</td><td>${payload.values[f].toLocaleString('es-VE')}</td><td>${payload.units[f].toLocaleString('es-VE')}</td></tr>`).join('');
- const totalSku=Object.values(payload.values).reduce((a,b)=>a+b,0);
- const totalUnits=Object.values(payload.units).reduce((a,b)=>a+b,0);
+ const rows=fields.map(f=>`<tr${noSum.includes(f)?' style="color:#8290a6"':''}><td>${f}${noSum.includes(f)?' <small>(no suma)</small>':''}</td><td>${payload.values[f].toLocaleString('es-VE')}</td><td>${payload.units[f].toLocaleString('es-VE')}</td></tr>`).join('');
+ const totalSku=fields.filter(f=>!noSum.includes(f)).reduce((a,f)=>a+payload.values[f],0);
+ const totalUnits=fields.filter(f=>!noSum.includes(f)).reduce((a,f)=>a+payload.units[f],0);
  reviewContent.innerHTML=`
   <div class="review-meta">
    <div><small>TIENDA</small><strong>${payload.store}</strong></div>
    <div><small>FECHA DEL REPORTE</small><strong>${payload.report_date}</strong></div>
   </div>
   <table class="review-table"><thead><tr><th>DEPARTAMENTO</th><th>SKU</th><th>UNIDADES</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class="review-total"><span>TOTAL GENERAL</span><span>${totalSku.toLocaleString('es-VE')} SKU · ${totalUnits.toLocaleString('es-VE')} unidades</span></div>`;
+  <div class="review-total"><span>TOTAL ACTIVO</span><span>${totalSku.toLocaleString('es-VE')} SKU · ${totalUnits.toLocaleString('es-VE')} unidades</span></div>`;
  reviewModal.classList.add('open');
  confirmSave.focus();
 }
