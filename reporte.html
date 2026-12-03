@@ -17,7 +17,7 @@ input,select,textarea{width:100%;min-height:43px;border:1px solid #dce3ee;border
 <div class="grid"><div class="field"><label for="store">TIENDA *</label><select id="store" required><option value="">Selecciona una tienda…</option></select></div><div class="field"><label for="date">FECHA DEL REPORTE *</label><input type="date" id="date" required></div></div>
 <div id="typeArea" class="hidden"><div class="section">TIPO DE REPORTE</div><div class="types"><button type="button" class="type active" data-kind="escaneo" onclick="choose('escaneo')"><span>📷</span>Cargar escaneo diario</button><button type="button" class="type" data-kind="ciclico" onclick="choose('ciclico')"><span>📦</span>Cargar cíclico</button></div></div>
 <div id="formFields" class="hidden"><div class="section">INFORMACIÓN DEL ENVÍO</div><div class="grid"><div class="field"><label id="timeLabel" for="time">HORA DE FINALIZACIÓN DEL ESCANEO *</label><input type="time" id="time" required></div><div id="senderWrap" class="field hidden"><label for="sender">ENVIADO POR CORREO · ENVIADO POR</label><input id="sender" placeholder="Nombre de quien envió el correo"></div></div>
-<div class="field"><label id="evidenceLabel" for="evidence">CAPTURA DEL ESCANEO FINALIZADO *</label><input type="file" id="evidence" accept="image/*" required></div><div class="note">La captura de pantalla debe permitir visualizar la hora y esta debe coincidir con la hora indicada en el formulario.</div>
+<div class="field"><label id="evidenceLabel" for="evidence">CAPTURA DEL ESCANEO FINALIZADO *</label><input type="file" id="evidence" accept="image/*" required><div class="hint" id="pasteHint">💡 También puedes pegar tu captura directamente con Ctrl+V</div><img id="preview" class="hidden" alt="Vista previa" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:10px;border:1px solid var(--line)"></div><div class="note">La captura de pantalla debe permitir visualizar la hora y esta debe coincidir con la hora indicada en el formulario.</div>
 <div id="cyclic" class="hidden"><div class="section">VALIDACIÓN DEL CÍCLICO</div><div class="field"><label for="cross">¿TUVIERON CRUCES DE INVENTARIO?</label><select id="cross"><option value="false">No</option><option value="true">Sí</option></select></div><div id="crossWrap" class="field hidden"><label for="crossText">ESCRIBE EL O LOS CRUCES</label><textarea id="crossText" placeholder="Describe los SKU o productos involucrados y el detalle del cruce"></textarea></div></div>
 <button class="btn" id="save" type="submit">Enviar reporte a la central →</button><div class="status" id="status" aria-live="polite"></div></div>
 </div></form></section><p class="hint" style="text-align:center;margin:20px">BD · Registro de escaneo diario y reportes cíclicos de tiendas</p></main>
@@ -29,4 +29,26 @@ function choose(k){kind=k;document.querySelectorAll('.type').forEach(b=>b.classL
 $('cross').onchange=()=>{$('crossWrap').classList.toggle('hidden',$('cross').value!=='true');$('crossText').required=$('cross').value==='true'};
 $('date').value=new Date().toLocaleDateString('en-CA');choose('escaneo');
 $('form').onsubmit=async e=>{e.preventDefault();$('save').disabled=true;$('status').textContent='Subiendo evidencias y guardando en la central…';try{await apiSaveDailyReport({store:$('store').value,report_date:$('date').value,report_time:$('time').value,kind,sent_by:$('sender').value,has_crossings:$('cross').value,crossings_text:$('crossText').value,evidence:$('evidence').files[0]});$('status').textContent='✓ Reporte enviado correctamente a la central.';$('form').reset();$('date').value=new Date().toLocaleDateString('en-CA');choose(kind)}catch(err){$('status').textContent='No se pudo enviar: '+err.message}finally{$('save').disabled=false}};
+function setEvidence(file){
+  if(!file||!file.type.startsWith('image/'))return;
+  const ext=(file.type.split('/')[1]||'png').replace('jpeg','jpg');
+  const dt=new DataTransfer();
+  dt.items.add(new File([file],'captura-'+Date.now()+'.'+ext,{type:file.type}));
+  $('evidence').files=dt.files;
+  showPreview();
+}
+let previewUrl=null;
+function showPreview(){
+  const f=$('evidence').files[0],p=$('preview');
+  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null}
+  if(f){previewUrl=URL.createObjectURL(f);p.src=previewUrl;p.classList.remove('hidden');$('pasteHint').textContent='✓ Imagen cargada: '+f.name}
+  else{p.classList.add('hidden');p.removeAttribute('src');$('pasteHint').textContent='💡 También puedes pegar tu captura directamente con Ctrl+V'}
+}
+$('evidence').addEventListener('change',showPreview);
+$('form').addEventListener('reset',()=>setTimeout(showPreview));
+document.addEventListener('paste',e=>{
+  if($('formFields').classList.contains('hidden'))return;
+  const item=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
+  if(item){e.preventDefault();setEvidence(item.getAsFile())}
+});
 </script></body></html>
