@@ -2,6 +2,10 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
 :root{--navy:#101d36;--blue:#315efb;--ink:#17233b;--muted:#77839a;--line:#e7ebf2;--bg:#f3f6fb;--green:#11966e}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink)}.side{position:fixed;inset:0 auto 0 0;width:220px;background:var(--navy);color:white;padding:24px 16px}.logo{font:800 20px Manrope;padding:0 10px 28px}.logo span{color:#66d8df}.navlabel{font-size:10px;color:#8294b1;letter-spacing:1.4px;padding:10px}.nav a{display:block;padding:12px;border-radius:10px;color:#c5d1e4;text-decoration:none;font-size:12px;margin:5px 0}.nav a.active{background:#2b4267;color:white}.sidefoot{position:absolute;bottom:20px;left:26px;color:#8192ae;font-size:10px}.main{margin-left:220px;padding:25px 28px;max-width:1700px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.eyebrow{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:1.4px}.top h1{font:800 26px Manrope;margin:5px 0}.sub{color:var(--muted);font-size:11px}.actions{display:flex;gap:7px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 13px;font:700 11px 'DM Sans';cursor:pointer}.blue{background:var(--blue);color:white}.light{background:white;color:#34415a;border:1px solid var(--line)}.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin:18px 0 16px}.tab{background:transparent;color:#71809a;border-radius:9px 9px 0 0;padding:13px 18px;font-size:12px}.tab.active{background:white;color:#315efb;border:1px solid var(--line);border-bottom:2px solid white;margin-bottom:-1px;font-weight:800}.panel{display:none}.panel.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px}.metric{background:white;border:1px solid var(--line);border-radius:13px;padding:15px}.metric small{font-size:9px;color:var(--muted);font-weight:800}.metric strong{display:block;font:800 23px Manrope;margin:7px 0 2px}.box{background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}.boxhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.boxhead b{font:700 13px Manrope}.boxhead small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.scroll{overflow:auto;max-height:580px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10px}th{background:#f6f8fc;color:#6c7890;font-size:9px;text-align:right;padding:11px 9px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2}td{padding:10px 9px;border-bottom:1px solid #edf0f5;text-align:right;font-variant-numeric:tabular-nums}td:first-child{font-weight:700;color:#293954}tbody tr:hover{background:#f8faff}.sum{font-weight:800;color:#315efb}.rank{display:inline-grid;place-items:center;width:20px;height:20px;background:#edf2ff;border-radius:6px;color:#315efb;margin-right:6px}.empty{text-align:center!important;color:#8390a4;padding:25px}.note{background:#eef4ff;color:#3d568b;padding:11px 13px;border-radius:10px;font-size:11px;margin-bottom:13px}.filters{display:flex;gap:9px;align-items:end;flex-wrap:wrap;padding:14px 17px;border-bottom:1px solid var(--line)}.filters label{font-size:10px;font-weight:800;color:#66748c;display:block;margin-bottom:5px}.filters input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 9px;font:11px 'DM Sans'}.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:14px 17px}.checks label{font-size:10px;background:#f5f7fb;padding:7px;border-radius:7px;display:flex;gap:5px;align-items:center}.result{padding:14px 17px}.tag{font-size:9px;background:#edf2fb;border-radius:20px;padding:5px 8px;color:#64748b}
+.status-pill{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:800;white-space:nowrap}
+.status-pill.sent{background:#e6f6ef;color:#087653}
+.status-pill.pending{background:#fff3dc;color:#946200}
+
 @media(max-width:1000px){.side{width:65px;padding:20px 7px}.logo{font-size:0;padding:0 8px 25px}.logo:first-letter{font-size:19px}.navlabel,.nav a span,.sidefoot{display:none}.nav a{text-align:center;font-size:18px;padding:13px 4px}.main{margin-left:65px;padding:18px 13px}.cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.main{padding:14px 9px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:22px}.cards{gap:7px}.metric{padding:11px}.metric strong{font-size:20px}.tabs{overflow:auto}.tab{white-space:nowrap;padding:11px 12px}.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.boxhead{align-items:flex-start;flex-direction:column}}
 summary.boxhead{cursor:pointer;list-style:none;user-select:none}summary.boxhead::-webkit-details-marker{display:none}summary.boxhead::after{content:'▾';color:#8390a4;font-size:15px;margin-left:4px;transition:transform .2s}details:not([open])>summary.boxhead{border-bottom:0}details:not([open])>summary.boxhead::after{transform:rotate(-90deg)}summary.boxhead:hover{background:#f8faff}summary.boxhead>div{flex:1}
@@ -85,15 +89,55 @@ async function doLogin(){const b=document.getElementById('loginBtn');b.disabled=
 async function refreshAll(){try{[sku,ops]=await Promise.all([fetchList('list'),fetchList('ops_list')]);localMode=false;document.getElementById('localNote').classList.remove('show');setLocked(false);renderSku();renderOps();dayInfo()}catch(e){if(e.message==='SESSION'){lockApp();showLogin('Inicia sesión para ver la información.');return}document.getElementById('skuLatest').innerHTML='<tbody><tr><td class="empty">'+e.message+'</td></tr></tbody>'}}
 function storeChecks(id){document.getElementById(id).innerHTML=stores.map(s=>`<label><input type="checkbox" value="${s}" checked> ${s}</label>`).join('')}
 function selectStores(id,v){document.querySelectorAll('#'+id+' input').forEach(x=>x.checked=v)}
-function renderSku(){let filtered=V(sku),rows=latest(filtered).sort((a,b)=>total(b.values)-total(a.values));let h=['TIENDA'];cats.forEach(c=>h.push(c+' SKU',c+' UND'));h.push('TOTAL SKU','TOTAL UNIDADES','FECHA',hAct('skuLatest'));document.querySelector('#skuLatest thead').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
-document.querySelector('#skuLatest tbody').innerHTML=rows.map((r,i)=>'<tr><td><span class="rank">'+(i+1)+'</span>'+esc(r.store)+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>'+r.report_date+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty" colspan="29">Sin reportes SKU.</td></tr>';
-let nsku=filtered.reduce((a,r)=>a+total(r.values),0),nu=filtered.reduce((a,r)=>a+total(r.units),0);document.getElementById('skuStores').textContent=rows.length+' / 12';document.getElementById('skuGrand').textContent=fmt(nsku);document.getElementById('unitsGrand').textContent=fmt(nu);document.getElementById('skuReports').textContent=fmt(V(sku).length);
-let hist=V(sku).slice().sort((a,b)=>byNew(a,b));document.getElementById('skuHistCount').textContent=hist.length+' reportes';let hh=['FECHA','TIENDA'];cats.forEach(c=>hh.push(c+' SKU',c+' UND'));hh.push('TOTAL SKU','TOTAL UNIDADES','ENVÍO',hAct('skuHistory'));document.querySelector('#skuHistory thead').innerHTML='<tr>'+hh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#skuHistory tbody').innerHTML=hist.map(r=>'<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.store)+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>#'+r.id+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty">Sin histórico</td></tr>';
-let month=new Date().toISOString().slice(0,7),monthly=latest(filtered.filter(r=>String(r.report_date||'').startsWith(month))).sort((a,b)=>a.store.localeCompare(b.store));
-let mh=['TIENDA','FECHA DEL CORTE',...cats.flatMap(c=>[c+' SKU',c+' UND']),'TOTAL SKU','TOTAL UNIDADES'];
-document.querySelector('#skuMonth thead').innerHTML='<tr>'+mh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
-document.querySelector('#skuMonth tbody').innerHTML=monthly.map(r=>'<tr><td>'+esc(r.store)+'</td><td>'+esc(r.report_date)+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td></tr>').join('')||'<tr><td class="empty" colspan="28">Sin reportes SKU en el mes actual.</td></tr>';
-let dates=[...new Set(sku.map(r=>r.report_date))].sort();setDateDefaults('skuDateA','skuDateB',dates);storeChecks('skuChecks');syncSel()}
+function renderSku(){
+ let filtered=V(sku);
+ // Se conserva una fila por cada una de las 12 tiendas; las que no tienen
+ // reporte dentro del filtro aparecen como pendientes, sin datos inventados.
+ const latestMap=new Map(latest(filtered).map(r=>[r.store,r]));
+ const rows=stores.map(store=>({store,r:latestMap.get(store)||null}))
+   .sort((a,b)=>{
+     if(!!a.r!==!!b.r)return a.r?-1:1;
+     if(a.r&&b.r)return total(b.r.values)-total(a.r.values);
+     return a.store.localeCompare(b.store);
+   });
+ let h=['TIENDA','ESTADO'];cats.forEach(c=>h.push(c+' SKU',c+' UND'));h.push('TOTAL SKU','TOTAL UNIDADES','FECHA',hAct('skuLatest'));
+ document.querySelector('#skuLatest thead').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ document.querySelector('#skuLatest tbody').innerHTML=rows.map((x,i)=>{
+   const r=x.r;
+   const status=r?'<span class="status-pill sent">● ENVIADO</span>':'<span class="status-pill pending">● PENDIENTE POR CARGAR</span>';
+   return '<tr><td><span class="rank">'+(r?i+1:'—')+'</span>'+esc(x.store)+'</td><td>'+status+'</td>'+
+     (r?cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join(''):
+       cats.map(()=>'<td>—</td><td>—</td>').join(''))+
+     '<td class="sum">'+(r?fmt(total(r.values)):'—')+'</td><td class="sum">'+(r?fmt(total(r.units)):'—')+'</td><td>'+(r?esc(r.report_date):'—')+'</td><td>'+(r?acts('sku',r):'—')+'</td></tr>';
+ }).join('');
+
+ const sentCount=rows.filter(x=>x.r).length;
+ let nsku=filtered.reduce((a,r)=>a+total(r.values),0),nu=filtered.reduce((a,r)=>a+total(r.units),0);
+ document.getElementById('skuStores').textContent=sentCount+' / 12';
+ document.getElementById('skuGrand').textContent=fmt(nsku);
+ document.getElementById('unitsGrand').textContent=fmt(nu);
+ document.getElementById('skuReports').textContent=fmt(V(sku).length);
+
+ let hist=V(sku).slice().sort((a,b)=>byNew(a,b));
+ document.getElementById('skuHistCount').textContent=hist.length+' reportes';
+ let hh=['FECHA','TIENDA'];cats.forEach(c=>hh.push(c+' SKU',c+' UND'));hh.push('TOTAL SKU','TOTAL UNIDADES','ENVÍO',hAct('skuHistory'));
+ document.querySelector('#skuHistory thead').innerHTML='<tr>'+hh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ document.querySelector('#skuHistory tbody').innerHTML=hist.map(r=>'<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.store)+'</td>'+cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join('')+'<td class="sum">'+fmt(total(r.values))+'</td><td class="sum">'+fmt(total(r.units))+'</td><td>#'+r.id+'</td><td>'+acts('sku',r)+'</td></tr>').join('')||'<tr><td class="empty">Sin histórico</td></tr>';
+
+ let month=new Date().toISOString().slice(0,7);
+ let monthlyMap=new Map(latest(filtered.filter(r=>String(r.report_date||'').startsWith(month))).map(r=>[r.store,r]));
+ let monthly=stores.map(store=>({store,r:monthlyMap.get(store)||null}));
+ let mh=['TIENDA','ESTADO','FECHA DEL CORTE',...cats.flatMap(c=>[c+' SKU',c+' UND']),'TOTAL SKU','TOTAL UNIDADES'];
+ document.querySelector('#skuMonth thead').innerHTML='<tr>'+mh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ document.querySelector('#skuMonth tbody').innerHTML=monthly.map(x=>{
+   const r=x.r,status=r?'<span class="status-pill sent">● ENVIADO</span>':'<span class="status-pill pending">● PENDIENTE POR CARGAR</span>';
+   return '<tr><td>'+esc(x.store)+'</td><td>'+status+'</td><td>'+(r?esc(r.report_date):'—')+'</td>'+
+     (r?cats.map(c=>'<td>'+fmt(r.values?.[c])+'</td><td>'+fmt(r.units?.[c])+'</td>').join(''):cats.map(()=>'<td>—</td><td>—</td>').join(''))+
+     '<td class="sum">'+(r?fmt(total(r.values)):'—')+'</td><td class="sum">'+(r?fmt(total(r.units)):'—')+'</td></tr>';
+ }).join('');
+ let dates=[...new Set(sku.map(r=>r.report_date))].sort();
+ setDateDefaults('skuDateA','skuDateB',dates);storeChecks('skuChecks');syncSel()
+}
 function renderOps(){let filtered=V(ops),rows=latest(filtered);let sales=filtered.reduce((a,r)=>a+Number(r.data?.venta_total_usd||0),0),clients=filtered.reduce((a,r)=>a+Number(r.data?.total_clientes||0),0);document.getElementById('opsStores').textContent=rows.length+' / 12';document.getElementById('opsSales').textContent='$'+fmt(sales);document.getElementById('opsClients').textContent=fmt(clients);document.getElementById('opsReports').textContent=fmt(V(ops).length);
 let heads=tid=>['FECHA','TIENDA',...op.map(x=>x[1]),'ENVÍO',hAct(tid)];function row(r){return '<tr><td>'+esc(r.report_date)+'</td><td>'+esc(r.store)+'</td>'+op.map(([k])=>'<td>'+(k==='interrupcion_electrica'?(r.data?.[k]||'—'):fmt(r.data?.[k]))+'</td>').join('')+'<td>#'+r.id+'</td><td>'+acts('ops',r)+'</td></tr>'}
 document.querySelector('#opsLatest thead').innerHTML='<tr>'+heads('opsLatest').map(x=>'<th>'+x+'</th>').join('')+'</tr>';document.querySelector('#opsLatest tbody').innerHTML=rows.map(row).join('')||'<tr><td class="empty">Sin reportes operativos.</td></tr>';
