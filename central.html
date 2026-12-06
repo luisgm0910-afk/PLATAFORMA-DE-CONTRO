@@ -94,12 +94,8 @@ function renderSku(){
  // Se conserva una fila por cada una de las 12 tiendas; las que no tienen
  // reporte dentro del filtro aparecen como pendientes, sin datos inventados.
  const latestMap=new Map(latest(filtered).map(r=>[r.store,r]));
- const rows=stores.map(store=>({store,r:latestMap.get(store)||null}))
-   .sort((a,b)=>{
-     if(!!a.r!==!!b.r)return a.r?-1:1;
-     if(a.r&&b.r)return total(b.r.values)-total(a.r.values);
-     return a.store.localeCompare(b.store);
-   });
+ const rows=stores.slice().sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}))
+   .map(store=>({store,r:latestMap.get(store)||null}));
  let h=['TIENDA','ESTADO'];cats.forEach(c=>h.push(c+' SKU',c+' UND'));h.push('TOTAL SKU','TOTAL UNIDADES','FECHA',hAct('skuLatest'));
  document.querySelector('#skuLatest thead').innerHTML='<tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
  document.querySelector('#skuLatest tbody').innerHTML=rows.map((x,i)=>{
@@ -126,7 +122,7 @@ function renderSku(){
 
  let month=new Date().toISOString().slice(0,7);
  let monthlyMap=new Map(latest(filtered.filter(r=>String(r.report_date||'').startsWith(month))).map(r=>[r.store,r]));
- let monthly=stores.map(store=>({store,r:monthlyMap.get(store)||null}));
+ let monthly=stores.slice().sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'})).map(store=>({store,r:monthlyMap.get(store)||null}));
  let mh=['TIENDA','ESTADO','FECHA DEL CORTE',...cats.flatMap(c=>[c+' SKU',c+' UND']),'TOTAL SKU','TOTAL UNIDADES'];
  document.querySelector('#skuMonth thead').innerHTML='<tr>'+mh.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
  document.querySelector('#skuMonth tbody').innerHTML=monthly.map(x=>{
