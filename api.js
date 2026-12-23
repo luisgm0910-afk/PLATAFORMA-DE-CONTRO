@@ -4,7 +4,7 @@ const SUPABASE_KEY='sb_publishable_vi7spPU1RLIU9oEGZwZBrA_xFIHahjj';
 /* ================================================================== */
 const SB_STORES=['SAN FELIPE','ACARIGUA','BQTO 1','BQTO2','CORO','BARINAS','EL VIGIA','MERIDA','PUNTO FIJO','CABUDARE','SAN CRISTOBAL','VALERA'];
 const SB_CATS=['OUTLET','DEFECTO','ACTIVO FIJO','TECNO','HOME','JUGUETERIA','LINEA BLANCA','LINEA MARRON','LINEA MENOR','NAVIDAD','FERRETERIA','TIENDA POR DEPARTAMENTO'];
-const SB_OPS=['total_clientes','total_facturas','efectividad','facturas_da_cuotas','facturas_cashea','venta_total_usd','facturas_1_producto','facturas_mas_2_productos','cantidad_producto_oi','cantidad_producto_frio','dolares_recibidos','euros_recibidos','cop_recibidos','clientes_por_cambio','clientes_asesoria_postventa','casos_da_cuotas','pagos_cuotas','inventario_combustible_lts','combustible_comprado','inventario_agua_bot','agua_comprada','interrupcion_electrica'];
+const SB_OPS=['total_clientes','total_facturas','efectividad','facturas_da_cuotas','facturas_cashea','venta_total_usd','facturas_1_producto','facturas_mas_2_productos','cantidad_producto_oi','cantidad_producto_frio','dolares_recibidos','euros_recibidos','cop_recibidos','clientes_por_cambio','clientes_asesoria_postventa','casos_da_cuotas','pagos_cuotas','inventario_combustible_lts','combustible_comprado','inventario_agua_bot','agua_comprada','interrupcion_electrica','online_facturas_dia','online_pendientes_retirar','online_pendientes_facturar','online_observaciones'];
 const SB_SESSION='sb_session';
 function sbH(tok){const h={apikey:SUPABASE_KEY,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;else if(!SUPABASE_KEY.startsWith('sb_'))h.Authorization='Bearer '+SUPABASE_KEY;return h}
 function sbCheckCfg(){if(SUPABASE_URL.includes('XXXX')||SUPABASE_KEY.startsWith('TU_'))throw Error('Falta configurar SUPABASE_URL y SUPABASE_KEY en api.js')}
@@ -17,7 +17,7 @@ async function apiSaveSku(p){const store=String(p.store||'').trim(),date=p.repor
 const v={},u={};SB_CATS.forEach(c=>{v[c]=sbInt(p.values?.[c],'SKU inválido en '+c);u[c]=sbInt(p.units?.[c],'Unidades inválidas en '+c)});
 await sbInsert('sku_reports',{store,report_date:date,values_json:v,units_json:u})}
 async function apiSaveOps(p){const store=String(p.store||'').trim(),date=p.report_date;if(!SB_STORES.includes(store)||!sbDate(date))throw Error('Tienda o fecha inválida');
-const d={};SB_OPS.forEach(f=>{const x=p.data?.[f];if(f==='interrupcion_electrica'){d[f]=String(x??'').trim();return}const n=Number(x===''||x==null?0:x);if(!isFinite(n)||n<0)throw Error('Valor inválido: '+f);d[f]=n});
+const d={};SB_OPS.forEach(f=>{const x=p.data?.[f];if(f==='interrupcion_electrica'||f==='online_observaciones'){d[f]=String(x??'').trim();return}const n=Number(x===''||x==null?0:x);if(!isFinite(n)||n<0||(['online_facturas_dia','online_pendientes_retirar','online_pendientes_facturar'].includes(f)&&!Number.isInteger(n)))throw Error('Valor inválido: '+f);d[f]=n});
 await sbInsert('store_reports',{store,report_date:date,data_json:d})}
 /* ---- Sesión (solo la central) ---- */
 function sbSession(){try{return JSON.parse(localStorage.getItem(SB_SESSION))}catch(e){return null}}
@@ -39,7 +39,7 @@ async function sbDelete(table,id){const rows=await sbWrite('DELETE',table,'?id=e
 async function sbPatch(table,id,patch){const rows=await sbWrite('PATCH',table,'?id=eq.'+encodeURIComponent(id),patch,'return=representation');if(!rows.length)throw Error(SB_RLS_MSG)}
 function sbCheckBase(p){const store=String(p.store||'').trim();if(!SB_STORES.includes(store)||!sbDate(p.report_date))throw Error('Tienda o fecha inválida');return{store,report_date:p.report_date}}
 function sbCleanSku(p){const b=sbCheckBase(p),v={},u={};SB_CATS.forEach(c=>{v[c]=sbInt(p.values?.[c],'SKU inválido en '+c);u[c]=sbInt(p.units?.[c],'Unidades inválidas en '+c)});return{...b,values_json:v,units_json:u}}
-function sbCleanOps(p){const b=sbCheckBase(p),d={};SB_OPS.forEach(f=>{const x=p.data?.[f];if(f==='interrupcion_electrica'){d[f]=String(x??'').trim();return}const n=Number(x===''||x==null?0:x);if(!isFinite(n)||n<0)throw Error('Valor inválido: '+f);d[f]=n});return{...b,data_json:d}}
+function sbCleanOps(p){const b=sbCheckBase(p),d={};SB_OPS.forEach(f=>{const x=p.data?.[f];if(f==='interrupcion_electrica'||f==='online_observaciones'){d[f]=String(x??'').trim();return}const n=Number(x===''||x==null?0:x);if(!isFinite(n)||n<0||(['online_facturas_dia','online_pendientes_retirar','online_pendientes_facturar'].includes(f)&&!Number.isInteger(n)))throw Error('Valor inválido: '+f);d[f]=n});return{...b,data_json:d}}
 async function apiDeleteSku(id){await sbDelete('sku_reports',id)}
 async function apiDeleteOps(id){await sbDelete('store_reports',id)}
 async function apiUpdateSku(id,p){await sbPatch('sku_reports',id,sbCleanSku(p))}
